@@ -222,6 +222,12 @@ THEME_RULES: list[tuple[str, list[str]]] = [
 ]
 
 ETF_RE = re.compile(r"^(00\d{2,4}[A-Z]?|009\d{2,3}[A-Z]?)$")
+STOCK_RE = re.compile(r"^\d{4}$")
+
+
+def is_stock_code(code: str) -> bool:
+    """只保留普通股（4 碼）與 ETF（00 開頭）；排除權證等 5/6 碼商品。"""
+    return bool(STOCK_RE.match(code) or ETF_RE.match(code))
 
 
 def classify(code: str, name: str, industry: str, business: str,
@@ -268,8 +274,8 @@ def http_get(url: str, retries: int = 4, timeout: int = 30) -> bytes:
     raise RuntimeError(f"GET failed {url}: {last}")
 
 
-def http_json(url: str):
-    return json.loads(http_get(url).decode("utf-8-sig"))
+def http_json(url: str, retries: int = 4, timeout: int = 30):
+    return json.loads(http_get(url, retries=retries, timeout=timeout).decode("utf-8-sig"))
 
 
 def num(v) -> float | None:
@@ -414,7 +420,8 @@ def fetch_twse_day(d: date) -> dict:
         for row in table.get("data") or []:
             code = str(row[idx["證券代號"]]).strip()
             close = num(row[idx.get("收盤價", -1)]) if "收盤價" in idx else None
-            sign = -1 if "跌" in str(row[idx.get("漲跌(+/-)", -1)]) else 1
+            sign_raw = str(row[idx["漲跌(+/-)"]]) if "漲跌(+/-)" in idx else ""
+            sign = -1 if ("跌" in sign_raw or "-" in sign_raw or "－" in sign_raw) else 1
             diff = num(row[idx.get("漲跌價差", -1)]) if "漲跌價差" in idx else None
             pct = (sign * diff / (close - sign * diff) * 100) if close and diff is not None and close != sign * diff else None
             quotes[code] = {"close": close, "pct": pct,
@@ -468,35 +475,59 @@ def fetch_market(d: date) -> dict:
         errors.append(f"taiex: {e}")
     try:  # 融資餘額（上市）
         payload = http_json(
-            f"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date={ymd}&selectType=MS&response=json")
+            f"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date={ymd}&selectType=MS&response=json",
+            retries=2, timeout=15)
         for table in payload.get("tables") or []:
             fields = table.get("fields") or []
+            idx = {f: i for i, f in enumerate(fields)}
+            bal_i = next((i for f, i in idx.items() if "今日餘額" in f or "餘額" in f), None)
+            if bal_i is None:
+                continue
             for row in table.get("data") or []:
                 if row and "融資" in str(row[0]) and "金額" in str(row[0]):
-                    idx = {f: i for i, f in enumerate(fields)}
-                    bal_i = next((i for f, i in idx.items() if "今日餘額" in f), None)
-                    if bal_i is not None:
-                        market["marginBalance"] = (num(row[bal_i]) or 0) * 1000  # 千元->元
+                    val = num(row[bal_i])
+                    if val is not None:
+                        market["marginBalance"] = val * 1000  # 千元->元
                         market["marginDate"] = d.isoformat()
+        if "marginBalance" not in market:
+            errors.append("margin: 融資金額列未找到")
     except Exception as e:
         errors.append(f"margin: {e}")
     try:  # 外資台指期未平倉（TAIFEX CSV）
         q = urllib.parse.urlencode({"queryStartDate": d.strftime("%Y/%m/%d"),
                                      "queryEndDate": d.strftime("%Y/%m/%d"),
                                      "commodityId": "TXF"})
-        text = http_get(f"https://www.taifex.com.tw/cht/3/futContractsDateDown?{q}").decode("big5", "ignore")
-        for row in csv.DictReader(io.StringIO(text)):
-            if "外資" in str(row.get("身份別", "")) and "臺股期貨" in str(row.get("商品名稱", "")):
-                market["futForeignNet"] = num(row.get("多空未平倉口數淨額"))
+        text = http_get(f"https://www.taifex.com.tw/cht/3/futContractsDateDown?{q}",
+                        retries=2, timeout=15).decode("big5", "replace")
+        for raw in csv.DictReader(io.StringIO(text)):
+            row = {(k or "").strip().lstrip("﻿"): (v or "").strip()
+                   for k, v in raw.items() if k}
+            identity = next((v for k, v in row.items() if "身份" in k), "")
+            product = next((v for k, v in row.items() if "商品" in k), "")
+            if "外資" in identity and ("臺股期貨" in product or "台股期貨" in product):
+                net = next((v for k, v in row.items()
+                            if "未平倉" in k and "淨額" in k), None)
+                market["futForeignNet"] = num(net)
+        if market.get("futForeignNet") is None:
+            errors.append("futures: 外資台指期列未找到")
     except Exception as e:
         errors.append(f"futures: {e}")
     try:  # 選擇權 P/C 比
         q = urllib.parse.urlencode({"queryStartDate": d.strftime("%Y/%m/%d"),
                                      "queryEndDate": d.strftime("%Y/%m/%d")})
-        text = http_get(f"https://www.taifex.com.tw/cht/3/pcRatioDown?{q}").decode("big5", "ignore")
-        for row in csv.DictReader(io.StringIO(text)):
-            market["pcVolRatio"] = num(row.get("買賣權成交量比率%") or row.get("買賣權成交量比率"))
-            market["pcOiRatio"] = num(row.get("買賣權未平倉量比率%") or row.get("買賣權未平倉量比率"))
+        text = http_get(f"https://www.taifex.com.tw/cht/3/pcRatioDown?{q}",
+                        retries=2, timeout=15).decode("big5", "replace")
+        for raw in csv.DictReader(io.StringIO(text)):
+            row = {(k or "").strip().lstrip("﻿"): (v or "").strip()
+                   for k, v in raw.items() if k}
+            vol = next((v for k, v in row.items() if "成交量比率" in k), None)
+            oi = next((v for k, v in row.items() if "未平倉量比率" in k), None)
+            if vol is not None:
+                market["pcVolRatio"] = num(vol)
+            if oi is not None:
+                market["pcOiRatio"] = num(oi)
+        if market.get("pcVolRatio") is None:
+            errors.append("pcratio: P/C 比列未找到")
     except Exception as e:
         errors.append(f"pcratio: {e}")
     market["errors"] = errors
@@ -538,7 +569,8 @@ def build_day(d: date, known: dict, company: dict) -> dict:
     except Exception as e:
         incomplete.append(f"TPEx: {e}")
     stocks = []
-    codes = set(twse["quotes"]) | set(tpex["quotes"]) | set(twse["insti"]) | set(tpex["insti"])
+    codes = {c for c in set(twse["quotes"]) | set(tpex["quotes"])
+             | set(twse["insti"]) | set(tpex["insti"]) if is_stock_code(c)}
     for code in sorted(codes):
         market = "TPEx" if code in tpex["quotes"] or code in tpex["insti"] else "TWSE"
         q = (tpex if market == "TPEx" else twse)["quotes"].get(code, {})
@@ -598,6 +630,12 @@ def assemble(days_data: list[dict]) -> dict:
     other = [s for s in stocks if s["subSector"].startswith("其他")]
     unclassified = [s for s in stocks if s["sector"] == "未分類"]
     market = dict(latest["market"])
+    if len(days_data) >= 2:  # 與前一交易日比較（融資/外資期貨變化）
+        prev = days_data[-2]["market"]
+        for cur_key, chg_key in (("marginBalance", "marginChange"),
+                                 ("futForeignNet", "futForeignChange")):
+            if market.get(cur_key) is not None and prev.get(cur_key) is not None:
+                market[chg_key] = market[cur_key] - prev[cur_key]
     market.update({
         "upCount": sum(1 for s in stocks if (s["pct"] or 0) > 0),
         "downCount": sum(1 for s in stocks if (s["pct"] or 0) < 0),
@@ -642,6 +680,8 @@ def main() -> int:
             continue
         print(f"fetch {d} ...", flush=True)
         day = build_day(d, known, company)
+        if day["market"].get("errors"):
+            print(f"  market errors: {day['market']['errors']}", flush=True)
         if not day["stocks"]:  # 非交易日/全失敗：不存空檔，標示後跳過
             print(f"  no data (holiday?) incomplete={day['incomplete']}")
             continue
