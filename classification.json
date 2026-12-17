@@ -1,0 +1,5048 @@
+{
+ "note": "自建分類（沿用現有 App 2026-12-17 分類）；stocks 為已取得成分之子集，其餘個股由 scripts/fetch_data.py 以官方產業別+業務關鍵字規則判定。",
+ "taxonomy": {
+  "半導體": [
+   "晶圓代工",
+   "化合物半導體",
+   "驅動IC",
+   "電源管理IC",
+   "高速傳輸與介面IC",
+   "微控制器與感測IC",
+   "網通與SoC IC",
+   "ASIC與IP",
+   "其他IC設計",
+   "封裝",
+   "測試與封測介面",
+   "前段製程設備",
+   "後段設備與測試介面",
+   "廠務與半導體零組件",
+   "矽晶圓",
+   "半導體材料與光罩",
+   "記憶體製造與設計",
+   "記憶體模組與儲存",
+   "功率元件",
+   "其他半導體"
+  ],
+  "電子零組件": [
+   "PCB硬板",
+   "軟板與軟硬結合板",
+   "IC載板與高階PCB",
+   "銅箔基板與PCB材料",
+   "電容與電阻元件",
+   "電感磁性與保護元件",
+   "連接器",
+   "線材與線束",
+   "散熱模組",
+   "電源供應器",
+   "電池與儲能元件",
+   "機構件與週邊零組件",
+   "樞紐滑軌與精密機構",
+   "製程檢測設備與通路"
+  ],
+  "電腦及週邊": [
+   "AI伺服器組裝",
+   "伺服器機殼與機構",
+   "PC與NB品牌",
+   "主機板顯示卡與電競週邊",
+   "工業電腦",
+   "散熱模組與風扇",
+   "電池模組",
+   "儲存與週邊設備"
+  ],
+  "光電": [
+   "面板製造",
+   "顯示材料與觸控",
+   "光學鏡頭",
+   "LED",
+   "太陽能",
+   "光電設備與檢測",
+   "其他光電"
+  ],
+  "通信網路": [
+   "企業網通與交換器",
+   "寬頻與無線設備",
+   "電信服務",
+   "光通訊",
+   "衛星與天線",
+   "聲學與消費電子"
+  ],
+  "電子通路與資訊": [
+   "電子通路",
+   "系統整合與IT服務",
+   "軟體與雲端服務",
+   "電商與數位平台",
+   "電子代工與機構件",
+   "廠務工程",
+   "檢測與量測設備",
+   "電源與儲能設備",
+   "自動化與電子材料"
+  ],
+  "金融保險": [
+   "金控",
+   "銀行",
+   "證券期貨",
+   "保險"
+  ],
+  "航運": [
+   "貨櫃航運",
+   "散裝航運",
+   "航空",
+   "物流倉儲",
+   "造船與陸運"
+  ],
+  "生技醫療": [
+   "原料藥與學名藥",
+   "保健美容與健康食品",
+   "醫療器材",
+   "隱形眼鏡與眼科",
+   "醫療服務與通路",
+   "生技新藥"
+  ],
+  "綠能環保": [
+   "綠電開發與售電",
+   "環保與水處理"
+  ],
+  "原物料": [
+   "鋼鐵金屬",
+   "石化與塑膠",
+   "化學材料",
+   "橡膠與能源",
+   "水泥玻璃造紙"
+  ],
+  "傳產製造": [
+   "整車與汽車通路",
+   "汽車零組件",
+   "重電與電力設備",
+   "工具機與自動化",
+   "機械零組件",
+   "紡織成衣",
+   "食品飲料",
+   "電線電纜與家電"
+  ],
+  "營建與生活": [
+   "營建開發",
+   "營造工程",
+   "飯店與旅行社",
+   "餐飲",
+   "百貨零售與家居",
+   "遊戲與文創",
+   "運動休閒與自行車",
+   "租賃與生活服務",
+   "媒體與工程服務",
+   "其他生活消費"
+  ],
+  "ETF": [
+   "ETF"
+  ],
+  "存託憑證": [
+   "存託憑證"
+  ],
+  "未分類": [
+   "未分類"
+  ]
+ },
+ "themes": [
+  "CPO/矽光子",
+  "AI伺服器",
+  "散熱",
+  "重電",
+  "軍工",
+  "機器人",
+  "無人機",
+  "低軌衛星",
+  "電動車",
+  "儲能",
+  "綠電",
+  "半導體設備",
+  "CoWoS/先進封裝",
+  "HBM/記憶體",
+  "面板",
+  "航運",
+  "資產營建",
+  "生技新藥",
+  "資安",
+  "邊緣AI"
+ ],
+ "stocks": [
+  {
+   "code": "1595",
+   "name": "川寶",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "2302",
+   "name": "麗正",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "功率元件",
+   "themes": []
+  },
+  {
+   "code": "2303",
+   "name": "聯電",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "晶圓代工",
+   "themes": []
+  },
+  {
+   "code": "2329",
+   "name": "華泰",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "封裝",
+   "themes": []
+  },
+  {
+   "code": "2330",
+   "name": "台積電",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "晶圓代工",
+   "themes": []
+  },
+  {
+   "code": "2337",
+   "name": "旺宏",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "記憶體製造與設計",
+   "themes": []
+  },
+  {
+   "code": "2338",
+   "name": "光罩",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "半導體材料與光罩",
+   "themes": []
+  },
+  {
+   "code": "2340",
+   "name": "台亞",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "半導體材料與光罩",
+   "themes": []
+  },
+  {
+   "code": "2342",
+   "name": "茂矽",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "半導體材料與光罩",
+   "themes": []
+  },
+  {
+   "code": "2344",
+   "name": "華邦電",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "記憶體製造與設計",
+   "themes": []
+  },
+  {
+   "code": "2351",
+   "name": "順德",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "半導體材料與光罩",
+   "themes": []
+  },
+  {
+   "code": "2363",
+   "name": "矽統",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "2369",
+   "name": "菱生",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "封裝",
+   "themes": []
+  },
+  {
+   "code": "2379",
+   "name": "瑞昱",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "網通與SoC IC",
+   "themes": []
+  },
+  {
+   "code": "2388",
+   "name": "威盛",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "高速傳輸與介面IC",
+   "themes": []
+  },
+  {
+   "code": "2401",
+   "name": "凌陽",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "網通與SoC IC",
+   "themes": []
+  },
+  {
+   "code": "2408",
+   "name": "南亞科",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "記憶體製造與設計",
+   "themes": []
+  },
+  {
+   "code": "2434",
+   "name": "統懋",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "功率元件",
+   "themes": []
+  },
+  {
+   "code": "2436",
+   "name": "偉詮電",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "2441",
+   "name": "超豐",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "封裝",
+   "themes": []
+  },
+  {
+   "code": "2449",
+   "name": "京元電子",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "測試與封測介面",
+   "themes": []
+  },
+  {
+   "code": "2451",
+   "name": "創見",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "記憶體模組與儲存",
+   "themes": []
+  },
+  {
+   "code": "2454",
+   "name": "聯發科",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "網通與SoC IC",
+   "themes": []
+  },
+  {
+   "code": "2458",
+   "name": "義隆",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "2481",
+   "name": "強茂",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "功率元件",
+   "themes": []
+  },
+  {
+   "code": "3006",
+   "name": "晶豪科",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "記憶體製造與設計",
+   "themes": []
+  },
+  {
+   "code": "3014",
+   "name": "聯陽",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "3016",
+   "name": "嘉晶",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "矽晶圓",
+   "themes": []
+  },
+  {
+   "code": "3034",
+   "name": "聯詠",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "3035",
+   "name": "智原",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "ASIC與IP",
+   "themes": []
+  },
+  {
+   "code": "3041",
+   "name": "揚智",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "網通與SoC IC",
+   "themes": []
+  },
+  {
+   "code": "3094",
+   "name": "聯傑",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "網通與SoC IC",
+   "themes": []
+  },
+  {
+   "code": "3105",
+   "name": "穩懋",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "化合物半導體",
+   "themes": []
+  },
+  {
+   "code": "3122",
+   "name": "笙泉",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "3131",
+   "name": "弘塑",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "3135",
+   "name": "凌航",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "記憶體模組與儲存",
+   "themes": []
+  },
+  {
+   "code": "3141",
+   "name": "晶宏",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "3150",
+   "name": "鈺寶-創",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "其他IC設計",
+   "themes": []
+  },
+  {
+   "code": "3169",
+   "name": "亞信",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "網通與SoC IC",
+   "themes": []
+  },
+  {
+   "code": "3178",
+   "name": "公準",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "3189",
+   "name": "景碩",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "半導體材料與光罩",
+   "themes": []
+  },
+  {
+   "code": "3227",
+   "name": "原相",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "3228",
+   "name": "金麗科",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "其他IC設計",
+   "themes": []
+  },
+  {
+   "code": "3257",
+   "name": "虹冠電",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "3259",
+   "name": "鑫創",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "記憶體製造與設計",
+   "themes": []
+  },
+  {
+   "code": "3260",
+   "name": "威剛",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "記憶體模組與儲存",
+   "themes": []
+  },
+  {
+   "code": "3264",
+   "name": "欣銓",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "測試與封測介面",
+   "themes": []
+  },
+  {
+   "code": "3265",
+   "name": "台星科",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "晶圓代工",
+   "themes": []
+  },
+  {
+   "code": "3268",
+   "name": "海德威",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "其他半導體",
+   "themes": []
+  },
+  {
+   "code": "3317",
+   "name": "尼克森",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "功率元件",
+   "themes": []
+  },
+  {
+   "code": "3372",
+   "name": "典範",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "封裝",
+   "themes": []
+  },
+  {
+   "code": "3374",
+   "name": "精材",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "測試與封測介面",
+   "themes": []
+  },
+  {
+   "code": "3413",
+   "name": "京鼎",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "廠務與半導體零組件",
+   "themes": []
+  },
+  {
+   "code": "3438",
+   "name": "類比科",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "3443",
+   "name": "創意",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "ASIC與IP",
+   "themes": []
+  },
+  {
+   "code": "3450",
+   "name": "聯鈞",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "化合物半導體",
+   "themes": []
+  },
+  {
+   "code": "3467",
+   "name": "台灣精材",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "半導體材料與光罩",
+   "themes": []
+  },
+  {
+   "code": "3527",
+   "name": "聚積",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "3529",
+   "name": "力旺",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "ASIC與IP",
+   "themes": []
+  },
+  {
+   "code": "3530",
+   "name": "晶相光",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "3532",
+   "name": "台勝科",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "矽晶圓",
+   "themes": []
+  },
+  {
+   "code": "3545",
+   "name": "敦泰",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "3555",
+   "name": "博士旺",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "3556",
+   "name": "禾瑞亞",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "3567",
+   "name": "逸昌",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "3581",
+   "name": "博磊",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "3583",
+   "name": "辛耘",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "3588",
+   "name": "通嘉",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "3592",
+   "name": "瑞鼎",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "3661",
+   "name": "世芯-KY",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "ASIC與IP",
+   "themes": []
+  },
+  {
+   "code": "3675",
+   "name": "德微",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "功率元件",
+   "themes": []
+  },
+  {
+   "code": "3680",
+   "name": "家登",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "3686",
+   "name": "達能",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "矽晶圓",
+   "themes": []
+  },
+  {
+   "code": "3707",
+   "name": "漢磊",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "化合物半導體",
+   "themes": []
+  },
+  {
+   "code": "3711",
+   "name": "日月光投控",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "封裝",
+   "themes": []
+  },
+  {
+   "code": "4749",
+   "name": "新應材",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "半導體材料與光罩",
+   "themes": []
+  },
+  {
+   "code": "4919",
+   "name": "新唐",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "4923",
+   "name": "力士",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "功率元件",
+   "themes": []
+  },
+  {
+   "code": "4951",
+   "name": "精拓科",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "其他半導體",
+   "themes": []
+  },
+  {
+   "code": "4952",
+   "name": "凌通",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "4961",
+   "name": "天鈺",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "4966",
+   "name": "譜瑞-KY",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "高速傳輸與介面IC",
+   "themes": []
+  },
+  {
+   "code": "4967",
+   "name": "十銓",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "記憶體模組與儲存",
+   "themes": []
+  },
+  {
+   "code": "4968",
+   "name": "立積",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "網通與SoC IC",
+   "themes": []
+  },
+  {
+   "code": "4971",
+   "name": "IET-KY",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "化合物半導體",
+   "themes": []
+  },
+  {
+   "code": "4973",
+   "name": "廣穎電通",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "記憶體模組與儲存",
+   "themes": []
+  },
+  {
+   "code": "4991",
+   "name": "環宇-KY",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "化合物半導體",
+   "themes": []
+  },
+  {
+   "code": "5222",
+   "name": "全訊",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "網通與SoC IC",
+   "themes": []
+  },
+  {
+   "code": "5236",
+   "name": "凌陽創新",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "高速傳輸與介面IC",
+   "themes": []
+  },
+  {
+   "code": "5269",
+   "name": "祥碩",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "高速傳輸與介面IC",
+   "themes": []
+  },
+  {
+   "code": "5272",
+   "name": "笙科",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "5274",
+   "name": "信驊",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "高速傳輸與介面IC",
+   "themes": []
+  },
+  {
+   "code": "5285",
+   "name": "界霖",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "半導體材料與光罩",
+   "themes": []
+  },
+  {
+   "code": "5299",
+   "name": "杰力",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "功率元件",
+   "themes": []
+  },
+  {
+   "code": "5302",
+   "name": "太欣",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "高速傳輸與介面IC",
+   "themes": []
+  },
+  {
+   "code": "5347",
+   "name": "世界",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "晶圓代工",
+   "themes": []
+  },
+  {
+   "code": "5351",
+   "name": "鈺創",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "記憶體製造與設計",
+   "themes": []
+  },
+  {
+   "code": "5425",
+   "name": "台半",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "功率元件",
+   "themes": []
+  },
+  {
+   "code": "5443",
+   "name": "均豪",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "5468",
+   "name": "凱鈺",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "5471",
+   "name": "松翰",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "5483",
+   "name": "中美晶",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "矽晶圓",
+   "themes": []
+  },
+  {
+   "code": "5487",
+   "name": "通泰",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "6104",
+   "name": "創惟",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "高速傳輸與介面IC",
+   "themes": []
+  },
+  {
+   "code": "6129",
+   "name": "普誠",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "6138",
+   "name": "茂達",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "6147",
+   "name": "頎邦",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "封裝",
+   "themes": []
+  },
+  {
+   "code": "6182",
+   "name": "合晶",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "矽晶圓",
+   "themes": []
+  },
+  {
+   "code": "6187",
+   "name": "萬潤",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "6202",
+   "name": "盛群",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "6208",
+   "name": "日揚",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "6223",
+   "name": "旺矽",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "後段設備與測試介面",
+   "themes": []
+  },
+  {
+   "code": "6229",
+   "name": "研通",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "6233",
+   "name": "旺玖",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "記憶體製造與設計",
+   "themes": []
+  },
+  {
+   "code": "6237",
+   "name": "驊訊",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "6239",
+   "name": "力成",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "封裝",
+   "themes": []
+  },
+  {
+   "code": "6243",
+   "name": "迅杰",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "6257",
+   "name": "矽格",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "測試與封測介面",
+   "themes": []
+  },
+  {
+   "code": "6261",
+   "name": "久元",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "6271",
+   "name": "同欣電",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "封裝",
+   "themes": []
+  },
+  {
+   "code": "6291",
+   "name": "沛亨",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "6411",
+   "name": "晶焱",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "其他IC設計",
+   "themes": []
+  },
+  {
+   "code": "6415",
+   "name": "矽力*-KY",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "6423",
+   "name": "億而得",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "6435",
+   "name": "大中",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "功率元件",
+   "themes": []
+  },
+  {
+   "code": "6451",
+   "name": "訊芯-KY",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "封裝",
+   "themes": []
+  },
+  {
+   "code": "6462",
+   "name": "神盾",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "6485",
+   "name": "點序",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "6488",
+   "name": "環球晶",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "矽晶圓",
+   "themes": []
+  },
+  {
+   "code": "6494",
+   "name": "九齊",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "6510",
+   "name": "精測",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "後段設備與測試介面",
+   "themes": []
+  },
+  {
+   "code": "6515",
+   "name": "穎崴",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "後段設備與測試介面",
+   "themes": []
+  },
+  {
+   "code": "6525",
+   "name": "捷敏-KY",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "封裝",
+   "themes": []
+  },
+  {
+   "code": "6526",
+   "name": "達發",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "網通與SoC IC",
+   "themes": []
+  },
+  {
+   "code": "6531",
+   "name": "愛普*",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "記憶體製造與設計",
+   "themes": []
+  },
+  {
+   "code": "6532",
+   "name": "瑞耘",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "6533",
+   "name": "晶心科",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "ASIC與IP",
+   "themes": []
+  },
+  {
+   "code": "6548",
+   "name": "長科*",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "半導體材料與光罩",
+   "themes": []
+  },
+  {
+   "code": "6552",
+   "name": "易華電",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "封裝",
+   "themes": []
+  },
+  {
+   "code": "6568",
+   "name": "宏觀",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "6573",
+   "name": "虹揚-KY",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "功率元件",
+   "themes": []
+  },
+  {
+   "code": "6640",
+   "name": "均華",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "6643",
+   "name": "M31",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "ASIC與IP",
+   "themes": []
+  },
+  {
+   "code": "6651",
+   "name": "全宇昕",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "6679",
+   "name": "鈺太",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "6683",
+   "name": "雍智科技",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "後段設備與測試介面",
+   "themes": []
+  },
+  {
+   "code": "6684",
+   "name": "安格",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "6693",
+   "name": "廣閎科",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "6695",
+   "name": "芯鼎",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "其他IC設計",
+   "themes": []
+  },
+  {
+   "code": "6708",
+   "name": "天擎",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "6716",
+   "name": "應廣",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "6719",
+   "name": "力智",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "6720",
+   "name": "久昌",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "6732",
+   "name": "昇佳電子",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "6756",
+   "name": "威鋒電子",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "高速傳輸與介面IC",
+   "themes": []
+  },
+  {
+   "code": "6770",
+   "name": "力積電",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "晶圓代工",
+   "themes": []
+  },
+  {
+   "code": "6788",
+   "name": "華景電",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "6789",
+   "name": "采鈺",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "測試與封測介面",
+   "themes": []
+  },
+  {
+   "code": "6799",
+   "name": "來頡",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "6823",
+   "name": "濾能",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "廠務與半導體零組件",
+   "themes": []
+  },
+  {
+   "code": "6829",
+   "name": "千附精密",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "廠務與半導體零組件",
+   "themes": []
+  },
+  {
+   "code": "6854",
+   "name": "錼創科技-KY創",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "其他半導體",
+   "themes": []
+  },
+  {
+   "code": "6895",
+   "name": "宏碩系統",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "廠務與半導體零組件",
+   "themes": []
+  },
+  {
+   "code": "6907",
+   "name": "雅特力-KY",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "6909",
+   "name": "創控",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "廠務與半導體零組件",
+   "themes": []
+  },
+  {
+   "code": "6921",
+   "name": "嘉雨思-創",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "廠務與半導體零組件",
+   "themes": []
+  },
+  {
+   "code": "6937",
+   "name": "天虹",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "6953",
+   "name": "家碩",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "廠務與半導體零組件",
+   "themes": []
+  },
+  {
+   "code": "6962",
+   "name": "奕力-KY",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "6996",
+   "name": "力領科技",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "7556",
+   "name": "意德士科技",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "廠務與半導體零組件",
+   "themes": []
+  },
+  {
+   "code": "7704",
+   "name": "明遠精密",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "廠務與半導體零組件",
+   "themes": []
+  },
+  {
+   "code": "7712",
+   "name": "博盛半導體",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "晶圓代工",
+   "themes": []
+  },
+  {
+   "code": "7730",
+   "name": "暉盛-創",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "7734",
+   "name": "印能科技",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "7749",
+   "name": "意騰-KY",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "微控制器與感測IC",
+   "themes": []
+  },
+  {
+   "code": "7751",
+   "name": "竑騰",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "7768",
+   "name": "頌勝科技",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "7769",
+   "name": "鴻勁",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "後段設備與測試介面",
+   "themes": []
+  },
+  {
+   "code": "7772",
+   "name": "耀穎",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "7810",
+   "name": "捷創科技",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "7822",
+   "name": "倍利科",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "前段製程設備",
+   "themes": []
+  },
+  {
+   "code": "7828",
+   "name": "創新服務",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "其他IC設計",
+   "themes": []
+  },
+  {
+   "code": "7856",
+   "name": "漢測",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "測試與封測介面",
+   "themes": []
+  },
+  {
+   "code": "8016",
+   "name": "矽創",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "驅動IC",
+   "themes": []
+  },
+  {
+   "code": "8024",
+   "name": "佑華",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "8028",
+   "name": "昇陽半導體",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "矽晶圓",
+   "themes": []
+  },
+  {
+   "code": "8040",
+   "name": "九暘",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "網通與SoC IC",
+   "themes": []
+  },
+  {
+   "code": "8054",
+   "name": "安國",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "其他IC設計",
+   "themes": []
+  },
+  {
+   "code": "8081",
+   "name": "致新",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "電源管理IC",
+   "themes": []
+  },
+  {
+   "code": "8086",
+   "name": "宏捷科",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "化合物半導體",
+   "themes": []
+  },
+  {
+   "code": "8088",
+   "name": "品安",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "記憶體模組與儲存",
+   "themes": []
+  },
+  {
+   "code": "8091",
+   "name": "翔名",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "半導體材料與光罩",
+   "themes": []
+  },
+  {
+   "code": "8110",
+   "name": "華東",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "封裝",
+   "themes": []
+  },
+  {
+   "code": "8131",
+   "name": "福懋科",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "封裝",
+   "themes": []
+  },
+  {
+   "code": "8150",
+   "name": "南茂",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "封裝",
+   "themes": []
+  },
+  {
+   "code": "8162",
+   "name": "微矽電子-創",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "其他IC設計",
+   "themes": []
+  },
+  {
+   "code": "8227",
+   "name": "巨有科技",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "ASIC與IP",
+   "themes": []
+  },
+  {
+   "code": "8261",
+   "name": "富鼎",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "功率元件",
+   "themes": []
+  },
+  {
+   "code": "8271",
+   "name": "宇瞻",
+   "market": "TWSE",
+   "sector": "半導體",
+   "subSector": "記憶體模組與儲存",
+   "themes": []
+  },
+  {
+   "code": "8277",
+   "name": "商丞",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "記憶體模組與儲存",
+   "themes": []
+  },
+  {
+   "code": "8299",
+   "name": "群聯",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "記憶體模組與儲存",
+   "themes": []
+  },
+  {
+   "code": "8383",
+   "name": "千附",
+   "market": "TPEx",
+   "sector": "半導體",
+   "subSector": "廠務與半導體零組件",
+   "themes": []
+  },
+  {
+   "code": "1336",
+   "name": "台翰",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "PCB硬板",
+   "themes": []
+  },
+  {
+   "code": "1471",
+   "name": "首利",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電池與儲能元件",
+   "themes": []
+  },
+  {
+   "code": "1582",
+   "name": "信錦",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "1815",
+   "name": "富喬",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "銅箔基板與PCB材料",
+   "themes": []
+  },
+  {
+   "code": "2059",
+   "name": "川湖",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "樞紐滑軌與精密機構",
+   "themes": []
+  },
+  {
+   "code": "2308",
+   "name": "台達電",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電源供應器",
+   "themes": []
+  },
+  {
+   "code": "2313",
+   "name": "華通",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "PCB硬板",
+   "themes": []
+  },
+  {
+   "code": "2316",
+   "name": "楠梓電",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "PCB硬板",
+   "themes": []
+  },
+  {
+   "code": "2327",
+   "name": "國巨*",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "2328",
+   "name": "廣宇",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "線材與線束",
+   "themes": []
+  },
+  {
+   "code": "2355",
+   "name": "敬鵬",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "PCB硬板",
+   "themes": []
+  },
+  {
+   "code": "2367",
+   "name": "燿華",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "PCB硬板",
+   "themes": []
+  },
+  {
+   "code": "2368",
+   "name": "金像電",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "IC載板與高階PCB",
+   "themes": []
+  },
+  {
+   "code": "2375",
+   "name": "凱美",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "2383",
+   "name": "台光電",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "銅箔基板與PCB材料",
+   "themes": []
+  },
+  {
+   "code": "2385",
+   "name": "群光",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "2392",
+   "name": "正崴",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "線材與線束",
+   "themes": []
+  },
+  {
+   "code": "2402",
+   "name": "毅嘉",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "軟板與軟硬結合板",
+   "themes": []
+  },
+  {
+   "code": "2413",
+   "name": "環科",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "2415",
+   "name": "錩新",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "2420",
+   "name": "新巨",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "2421",
+   "name": "建準",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "散熱模組",
+   "themes": []
+  },
+  {
+   "code": "2428",
+   "name": "興勤",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電感磁性與保護元件",
+   "themes": []
+  },
+  {
+   "code": "2431",
+   "name": "聯昌",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電源供應器",
+   "themes": []
+  },
+  {
+   "code": "2440",
+   "name": "太空梭",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "2457",
+   "name": "飛宏",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電源供應器",
+   "themes": []
+  },
+  {
+   "code": "2460",
+   "name": "建通",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "線材與線束",
+   "themes": []
+  },
+  {
+   "code": "2462",
+   "name": "良得電",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "線材與線束",
+   "themes": []
+  },
+  {
+   "code": "2467",
+   "name": "志聖",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "2472",
+   "name": "立隆電",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "2476",
+   "name": "鉅祥",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "2478",
+   "name": "大毅",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "2483",
+   "name": "百容",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "2484",
+   "name": "希華",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電感磁性與保護元件",
+   "themes": []
+  },
+  {
+   "code": "2492",
+   "name": "華新科",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "2493",
+   "name": "揚博",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "3003",
+   "name": "健和興",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "3011",
+   "name": "今皓",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "散熱模組",
+   "themes": []
+  },
+  {
+   "code": "3015",
+   "name": "全漢",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電源供應器",
+   "themes": []
+  },
+  {
+   "code": "3021",
+   "name": "鴻名",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3023",
+   "name": "信邦",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "3026",
+   "name": "禾伸堂",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "3032",
+   "name": "偉訓",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3037",
+   "name": "欣興",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "IC載板與高階PCB",
+   "themes": []
+  },
+  {
+   "code": "3042",
+   "name": "晶技",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電感磁性與保護元件",
+   "themes": []
+  },
+  {
+   "code": "3044",
+   "name": "健鼎",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "PCB硬板",
+   "themes": []
+  },
+  {
+   "code": "3058",
+   "name": "立德",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電源供應器",
+   "themes": []
+  },
+  {
+   "code": "3078",
+   "name": "僑威",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電源供應器",
+   "themes": []
+  },
+  {
+   "code": "3090",
+   "name": "日電貿",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "3092",
+   "name": "鴻碩",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "線材與線束",
+   "themes": []
+  },
+  {
+   "code": "3114",
+   "name": "好德",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3191",
+   "name": "雲嘉南",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3206",
+   "name": "志豐",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3207",
+   "name": "耀勝",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電感磁性與保護元件",
+   "themes": []
+  },
+  {
+   "code": "3217",
+   "name": "優群",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "3229",
+   "name": "晟鈦",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3236",
+   "name": "千如",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3276",
+   "name": "宇環",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "樞紐滑軌與精密機構",
+   "themes": []
+  },
+  {
+   "code": "3290",
+   "name": "東浦",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3294",
+   "name": "英濟",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3296",
+   "name": "勝德",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3308",
+   "name": "聯德",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3310",
+   "name": "佳穎",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "3321",
+   "name": "同泰",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3322",
+   "name": "建舜電",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "3332",
+   "name": "幸康",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3338",
+   "name": "泰碩",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "散熱模組",
+   "themes": []
+  },
+  {
+   "code": "3354",
+   "name": "律勝",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3357",
+   "name": "臺慶科",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電感磁性與保護元件",
+   "themes": []
+  },
+  {
+   "code": "3376",
+   "name": "新日興",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "樞紐滑軌與精密機構",
+   "themes": []
+  },
+  {
+   "code": "3388",
+   "name": "崇越電",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電感磁性與保護元件",
+   "themes": []
+  },
+  {
+   "code": "3390",
+   "name": "旭軟",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "軟板與軟硬結合板",
+   "themes": []
+  },
+  {
+   "code": "3432",
+   "name": "台端",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3484",
+   "name": "崧騰",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "3485",
+   "name": "敘豐",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3501",
+   "name": "維熹",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3511",
+   "name": "矽瑪",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3520",
+   "name": "華盈",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3526",
+   "name": "凡甲",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "3533",
+   "name": "嘉澤",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "3537",
+   "name": "堡達",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "3548",
+   "name": "兆利",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "樞紐滑軌與精密機構",
+   "themes": []
+  },
+  {
+   "code": "3550",
+   "name": "聯穎",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "線材與線束",
+   "themes": []
+  },
+  {
+   "code": "3593",
+   "name": "力銘",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3597",
+   "name": "映興",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "線材與線束",
+   "themes": []
+  },
+  {
+   "code": "3605",
+   "name": "宏致",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "3607",
+   "name": "谷崧",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3609",
+   "name": "三一東林",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3624",
+   "name": "光頡",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "3631",
+   "name": "晟楠",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "樞紐滑軌與精密機構",
+   "themes": []
+  },
+  {
+   "code": "3645",
+   "name": "達邁",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "銅箔基板與PCB材料",
+   "themes": []
+  },
+  {
+   "code": "3653",
+   "name": "健策",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "散熱模組",
+   "themes": []
+  },
+  {
+   "code": "3679",
+   "name": "新至陞",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "3689",
+   "name": "湧德",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "3710",
+   "name": "連展投控",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "3715",
+   "name": "定穎投控",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "PCB硬板",
+   "themes": []
+  },
+  {
+   "code": "4542",
+   "name": "科嶠",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "4545",
+   "name": "銘鈺",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "4912",
+   "name": "聯德控股-KY",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "4915",
+   "name": "致伸",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "4927",
+   "name": "泰鼎-KY",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "PCB硬板",
+   "themes": []
+  },
+  {
+   "code": "4939",
+   "name": "亞電",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "銅箔基板與PCB材料",
+   "themes": []
+  },
+  {
+   "code": "4943",
+   "name": "康控-KY",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "4958",
+   "name": "臻鼎-KY",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "軟板與軟硬結合板",
+   "themes": []
+  },
+  {
+   "code": "4974",
+   "name": "亞泰",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "PCB硬板",
+   "themes": []
+  },
+  {
+   "code": "4989",
+   "name": "榮科",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "銅箔基板與PCB材料",
+   "themes": []
+  },
+  {
+   "code": "4999",
+   "name": "鑫禾",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "散熱模組",
+   "themes": []
+  },
+  {
+   "code": "5227",
+   "name": "立凱-KY",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電池與儲能元件",
+   "themes": []
+  },
+  {
+   "code": "5228",
+   "name": "鈺鎧",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "5291",
+   "name": "邑昇",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "5309",
+   "name": "系統電",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "5328",
+   "name": "華容",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "5340",
+   "name": "建榮",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "銅箔基板與PCB材料",
+   "themes": []
+  },
+  {
+   "code": "5355",
+   "name": "佳總",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "5439",
+   "name": "高技",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "IC載板與高階PCB",
+   "themes": []
+  },
+  {
+   "code": "5457",
+   "name": "宣德",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "5460",
+   "name": "同協",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "5464",
+   "name": "霖宏",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "5469",
+   "name": "瀚宇博",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "PCB硬板",
+   "themes": []
+  },
+  {
+   "code": "5475",
+   "name": "德宏",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "銅箔基板與PCB材料",
+   "themes": []
+  },
+  {
+   "code": "5488",
+   "name": "松普",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "5498",
+   "name": "凱崴",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "PCB硬板",
+   "themes": []
+  },
+  {
+   "code": "6114",
+   "name": "久威",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "6115",
+   "name": "鎰勝",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "6124",
+   "name": "業強",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "6126",
+   "name": "信音",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "6127",
+   "name": "九豪",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "銅箔基板與PCB材料",
+   "themes": []
+  },
+  {
+   "code": "6133",
+   "name": "金橋",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "6134",
+   "name": "萬旭",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "線材與線束",
+   "themes": []
+  },
+  {
+   "code": "6153",
+   "name": "嘉聯益",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "軟板與軟硬結合板",
+   "themes": []
+  },
+  {
+   "code": "6155",
+   "name": "鈞寶",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電感磁性與保護元件",
+   "themes": []
+  },
+  {
+   "code": "6156",
+   "name": "松上",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "6158",
+   "name": "禾昌",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "6173",
+   "name": "信昌電",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "6174",
+   "name": "安碁",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "6175",
+   "name": "立敦",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "6185",
+   "name": "幃翔",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "6191",
+   "name": "精成科",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "PCB硬板",
+   "themes": []
+  },
+  {
+   "code": "6194",
+   "name": "育富",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "6197",
+   "name": "佳必琪",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "6203",
+   "name": "海韻電",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電源供應器",
+   "themes": []
+  },
+  {
+   "code": "6204",
+   "name": "艾華",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "6205",
+   "name": "詮欣",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "6207",
+   "name": "雷科",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "6213",
+   "name": "聯茂",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "銅箔基板與PCB材料",
+   "themes": []
+  },
+  {
+   "code": "6217",
+   "name": "中探針",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "6220",
+   "name": "岳豐",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "線材與線束",
+   "themes": []
+  },
+  {
+   "code": "6224",
+   "name": "聚鼎",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電感磁性與保護元件",
+   "themes": []
+  },
+  {
+   "code": "6259",
+   "name": "百徽",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "6266",
+   "name": "泰詠",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "PCB硬板",
+   "themes": []
+  },
+  {
+   "code": "6269",
+   "name": "台郡",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "軟板與軟硬結合板",
+   "themes": []
+  },
+  {
+   "code": "6272",
+   "name": "驊陞",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "6274",
+   "name": "台燿",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "銅箔基板與PCB材料",
+   "themes": []
+  },
+  {
+   "code": "6275",
+   "name": "元山",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "散熱模組",
+   "themes": []
+  },
+  {
+   "code": "6279",
+   "name": "胡連",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "6282",
+   "name": "康舒",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電源供應器",
+   "themes": []
+  },
+  {
+   "code": "6284",
+   "name": "佳邦",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "線材與線束",
+   "themes": []
+  },
+  {
+   "code": "6290",
+   "name": "良維",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "線材與線束",
+   "themes": []
+  },
+  {
+   "code": "6292",
+   "name": "迅德",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "6412",
+   "name": "群電",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電源供應器",
+   "themes": []
+  },
+  {
+   "code": "6418",
+   "name": "詠昇",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "6432",
+   "name": "今展科",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "線材與線束",
+   "themes": []
+  },
+  {
+   "code": "6449",
+   "name": "鈺邦",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "6538",
+   "name": "倉和",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "6584",
+   "name": "南俊國際",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "樞紐滑軌與精密機構",
+   "themes": []
+  },
+  {
+   "code": "6642",
+   "name": "富致",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "6664",
+   "name": "群翊",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "6672",
+   "name": "騰輝電子-KY",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "銅箔基板與PCB材料",
+   "themes": []
+  },
+  {
+   "code": "6715",
+   "name": "嘉基",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "線材與線束",
+   "themes": []
+  },
+  {
+   "code": "6727",
+   "name": "亞泰金屬",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "6761",
+   "name": "穩得",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電感磁性與保護元件",
+   "themes": []
+  },
+  {
+   "code": "6781",
+   "name": "AES-KY",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電池與儲能元件",
+   "themes": []
+  },
+  {
+   "code": "6805",
+   "name": "富世達",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "樞紐滑軌與精密機構",
+   "themes": []
+  },
+  {
+   "code": "6821",
+   "name": "聯寶",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "6834",
+   "name": "天二科技",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "6835",
+   "name": "圓裕",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "6862",
+   "name": "三集瑞-KY",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "6913",
+   "name": "鴻呈",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "6924",
+   "name": "榮惠-KY創",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "6967",
+   "name": "汎瑋材料",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "銅箔基板與PCB材料",
+   "themes": []
+  },
+  {
+   "code": "7744",
+   "name": "崴寶",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "線材與線束",
+   "themes": []
+  },
+  {
+   "code": "7788",
+   "name": "松川精密",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "7795",
+   "name": "長廣",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "8038",
+   "name": "長園科",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電池與儲能元件",
+   "themes": []
+  },
+  {
+   "code": "8039",
+   "name": "台虹",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "銅箔基板與PCB材料",
+   "themes": []
+  },
+  {
+   "code": "8042",
+   "name": "金山電",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電容與電阻元件",
+   "themes": []
+  },
+  {
+   "code": "8043",
+   "name": "蜜望實",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "8046",
+   "name": "南電",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "IC載板與高階PCB",
+   "themes": []
+  },
+  {
+   "code": "8071",
+   "name": "能率網通",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "製程檢測設備與通路",
+   "themes": []
+  },
+  {
+   "code": "8074",
+   "name": "鉅橡",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "8093",
+   "name": "保銳",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "8103",
+   "name": "瀚荃",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "8109",
+   "name": "博大",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電源供應器",
+   "themes": []
+  },
+  {
+   "code": "8121",
+   "name": "越峰",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電感磁性與保護元件",
+   "themes": []
+  },
+  {
+   "code": "8147",
+   "name": "正淩",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "連接器",
+   "themes": []
+  },
+  {
+   "code": "8155",
+   "name": "博智",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "IC載板與高階PCB",
+   "themes": []
+  },
+  {
+   "code": "8182",
+   "name": "加高",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "8213",
+   "name": "志超",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "PCB硬板",
+   "themes": []
+  },
+  {
+   "code": "8249",
+   "name": "菱光",
+   "market": "TWSE",
+   "sector": "電子零組件",
+   "subSector": "機構件與週邊零組件",
+   "themes": []
+  },
+  {
+   "code": "8289",
+   "name": "泰藝",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "電感磁性與保護元件",
+   "themes": []
+  },
+  {
+   "code": "8358",
+   "name": "金居",
+   "market": "TPEx",
+   "sector": "電子零組件",
+   "subSector": "銅箔基板與PCB材料",
+   "themes": []
+  },
+  {
+   "code": "1785",
+   "name": "光洋科",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "2312",
+   "name": "金寶",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子代工與機構件",
+   "themes": []
+  },
+  {
+   "code": "2317",
+   "name": "鴻海",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子代工與機構件",
+   "themes": []
+  },
+  {
+   "code": "2347",
+   "name": "聯強",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "2354",
+   "name": "鴻準",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子代工與機構件",
+   "themes": []
+  },
+  {
+   "code": "2359",
+   "name": "所羅門",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "2360",
+   "name": "致茂",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "檢測與量測設備",
+   "themes": []
+  },
+  {
+   "code": "2373",
+   "name": "震旦行",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "2390",
+   "name": "云辰",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "2404",
+   "name": "漢唐",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "2414",
+   "name": "精技",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "2423",
+   "name": "固緯",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "檢測與量測設備",
+   "themes": []
+  },
+  {
+   "code": "2427",
+   "name": "三商電",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "2430",
+   "name": "燦坤",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "2433",
+   "name": "互盛電",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "2453",
+   "name": "凌群",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "2459",
+   "name": "敦吉",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電源與儲能設備",
+   "themes": []
+  },
+  {
+   "code": "2461",
+   "name": "光群雷",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "2464",
+   "name": "盟立",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "2468",
+   "name": "華經",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "2471",
+   "name": "資通",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "2474",
+   "name": "可成",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子代工與機構件",
+   "themes": []
+  },
+  {
+   "code": "2477",
+   "name": "美隆電",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子代工與機構件",
+   "themes": []
+  },
+  {
+   "code": "2480",
+   "name": "敦陽科",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "2482",
+   "name": "連宇",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "2488",
+   "name": "漢平",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "2640",
+   "name": "大車隊",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "2949",
+   "name": "欣新網",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "3010",
+   "name": "華立",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "3018",
+   "name": "隆銘綠能",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3028",
+   "name": "增你強",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "3029",
+   "name": "零壹",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "3030",
+   "name": "德律",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "檢測與量測設備",
+   "themes": []
+  },
+  {
+   "code": "3033",
+   "name": "威健",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "3036",
+   "name": "文曄",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "3043",
+   "name": "科風",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電源與儲能設備",
+   "themes": []
+  },
+  {
+   "code": "3048",
+   "name": "益登",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "3054",
+   "name": "立萬利",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3055",
+   "name": "蔚華科",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "3093",
+   "name": "港建*",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3130",
+   "name": "一零四",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "3147",
+   "name": "大綜",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "3158",
+   "name": "嘉實",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "3209",
+   "name": "全科",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "3219",
+   "name": "倚強科",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3224",
+   "name": "三顧",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3232",
+   "name": "昱捷",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "3285",
+   "name": "微端",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3289",
+   "name": "宜特",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "檢測與量測設備",
+   "themes": []
+  },
+  {
+   "code": "3303",
+   "name": "岱稜",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3305",
+   "name": "昇貿",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3312",
+   "name": "弘憶股",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "3324",
+   "name": "雙鴻",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電子代工與機構件",
+   "themes": []
+  },
+  {
+   "code": "3360",
+   "name": "尚立",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "3373",
+   "name": "熱映",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3402",
+   "name": "漢科",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "3444",
+   "name": "利機",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "3465",
+   "name": "進泰電子",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3498",
+   "name": "陽程",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3508",
+   "name": "位速",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3518",
+   "name": "柏騰",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3528",
+   "name": "安馳",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "3541",
+   "name": "西柏",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電子代工與機構件",
+   "themes": []
+  },
+  {
+   "code": "3552",
+   "name": "同致",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電子代工與機構件",
+   "themes": []
+  },
+  {
+   "code": "3570",
+   "name": "大塚",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "3580",
+   "name": "友威科",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3587",
+   "name": "閎康",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "檢測與量測設備",
+   "themes": []
+  },
+  {
+   "code": "3617",
+   "name": "碩天",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電源與儲能設備",
+   "themes": []
+  },
+  {
+   "code": "3628",
+   "name": "盈正",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電源與儲能設備",
+   "themes": []
+  },
+  {
+   "code": "3663",
+   "name": "鑫科",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "3665",
+   "name": "貿聯-KY",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子代工與機構件",
+   "themes": []
+  },
+  {
+   "code": "3687",
+   "name": "歐買尬",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "3702",
+   "name": "大聯大",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "4554",
+   "name": "橙的",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "4577",
+   "name": "達航科技",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "4585",
+   "name": "達明",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "4588",
+   "name": "玖鼎電力",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電源與儲能設備",
+   "themes": []
+  },
+  {
+   "code": "4760",
+   "name": "勤凱科技",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "4953",
+   "name": "緯致",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "4994",
+   "name": "傳奇",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "5201",
+   "name": "凱衛",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "5202",
+   "name": "力新",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "5203",
+   "name": "訊連",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "5210",
+   "name": "寶碩",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "5211",
+   "name": "蒙恬",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "5212",
+   "name": "凌網",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "5225",
+   "name": "東科-KY",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子代工與機構件",
+   "themes": []
+  },
+  {
+   "code": "5278",
+   "name": "尚凡*",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "5287",
+   "name": "數字",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "5310",
+   "name": "天剛",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "5321",
+   "name": "美而快",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "5403",
+   "name": "中菲",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "5410",
+   "name": "國眾",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "5434",
+   "name": "崇越",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "5452",
+   "name": "佶優",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "5489",
+   "name": "彩富",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "5493",
+   "name": "三聯",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "檢測與量測設備",
+   "themes": []
+  },
+  {
+   "code": "5536",
+   "name": "聖暉*",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6112",
+   "name": "邁達特",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6113",
+   "name": "亞矽",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "6118",
+   "name": "建達",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "6123",
+   "name": "上奇",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6139",
+   "name": "亞翔",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6140",
+   "name": "訊達電腦",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6146",
+   "name": "耕興",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "檢測與量測設備",
+   "themes": []
+  },
+  {
+   "code": "6148",
+   "name": "驊宏資",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6151",
+   "name": "晉倫",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "6163",
+   "name": "華電網",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6165",
+   "name": "浪凡",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "6183",
+   "name": "關貿",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6189",
+   "name": "豐藝",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "6192",
+   "name": "巨路",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6196",
+   "name": "帆宣",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6201",
+   "name": "亞弘電",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子代工與機構件",
+   "themes": []
+  },
+  {
+   "code": "6214",
+   "name": "精誠",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6215",
+   "name": "和椿",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6221",
+   "name": "晉泰",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6227",
+   "name": "茂綸",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "6231",
+   "name": "系微",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "6240",
+   "name": "松崗",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6265",
+   "name": "方土昶",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "6270",
+   "name": "倍微",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "6281",
+   "name": "全國電",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "6283",
+   "name": "淳安",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子代工與機構件",
+   "themes": []
+  },
+  {
+   "code": "6409",
+   "name": "旭隼",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電源與儲能設備",
+   "themes": []
+  },
+  {
+   "code": "6438",
+   "name": "迅得",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6516",
+   "name": "勤崴國際",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "6558",
+   "name": "興能高",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電源與儲能設備",
+   "themes": []
+  },
+  {
+   "code": "6590",
+   "name": "普鴻",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "6593",
+   "name": "台灣銘板",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6613",
+   "name": "朋億*",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6614",
+   "name": "資拓宏宇",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "6654",
+   "name": "天正國際",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "6658",
+   "name": "聯策",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6667",
+   "name": "信紘科",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6689",
+   "name": "伊雲谷",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "6690",
+   "name": "安碁資訊",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "6691",
+   "name": "洋基工程",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6697",
+   "name": "東捷資訊",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6698",
+   "name": "旭暉應材",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6722",
+   "name": "輝創",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子代工與機構件",
+   "themes": []
+  },
+  {
+   "code": "6725",
+   "name": "矽科宏晟",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6735",
+   "name": "美達科技",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "6739",
+   "name": "竹陞科技",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6741",
+   "name": "91APP*-KY",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "6743",
+   "name": "安普新",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6751",
+   "name": "智聯服務",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6752",
+   "name": "叡揚",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "6763",
+   "name": "綠界科技*",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "6776",
+   "name": "展碁國際",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "6791",
+   "name": "虎門科技",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "6811",
+   "name": "宏碁資訊",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6830",
+   "name": "汎銓",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "檢測與量測設備",
+   "themes": []
+  },
+  {
+   "code": "6840",
+   "name": "東研信超",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "檢測與量測設備",
+   "themes": []
+  },
+  {
+   "code": "6865",
+   "name": "偉康科技",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "6874",
+   "name": "倍力",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6877",
+   "name": "鏵友益",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6884",
+   "name": "海柏特",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6898",
+   "name": "程曦資訊",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "6902",
+   "name": "GOGOLOOK",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "6903",
+   "name": "巨漢",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "6906",
+   "name": "現觀科",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "6908",
+   "name": "宏碁遊戲-創",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "6910",
+   "name": "德鴻",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "6925",
+   "name": "意藍",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "6938",
+   "name": "藍新資訊",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "6983",
+   "name": "華洋精機",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "7547",
+   "name": "碩網",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "7631",
+   "name": "聚賢研發-創",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "7703",
+   "name": "銳澤",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "7714",
+   "name": "創泓科技",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "7721",
+   "name": "微程式",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "7722",
+   "name": "LINEPAY",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "7728",
+   "name": "光焱科技",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "檢測與量測設備",
+   "themes": []
+  },
+  {
+   "code": "7738",
+   "name": "東聯互動",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "7765",
+   "name": "中華資安",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "7767",
+   "name": "仁大資訊",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "7792",
+   "name": "安葆",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電源與儲能設備",
+   "themes": []
+  },
+  {
+   "code": "7805",
+   "name": "威聯通",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "7819",
+   "name": "精誠金融",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "7823",
+   "name": "奧義賽博-KY創",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "7825",
+   "name": "和亞智慧",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "7835",
+   "name": "永悅健康-創",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "7839",
+   "name": "達人網",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "7848",
+   "name": "騏億鑫",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "8021",
+   "name": "尖點",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "8032",
+   "name": "光菱",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "8044",
+   "name": "網家",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "8047",
+   "name": "星雲",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "8068",
+   "name": "全達",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "8070",
+   "name": "長華*",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "8072",
+   "name": "陞泰",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "8085",
+   "name": "福華",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "8092",
+   "name": "建暐",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "8096",
+   "name": "擎亞",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "8099",
+   "name": "大世科",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "系統整合與IT服務",
+   "themes": []
+  },
+  {
+   "code": "8112",
+   "name": "至上",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電子通路",
+   "themes": []
+  },
+  {
+   "code": "8201",
+   "name": "無敵",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "8272",
+   "name": "全景軟體",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "軟體與雲端服務",
+   "themes": []
+  },
+  {
+   "code": "8431",
+   "name": "匯鑽科",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "廠務工程",
+   "themes": []
+  },
+  {
+   "code": "8454",
+   "name": "富邦媒",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "8455",
+   "name": "大拓-KY",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "8477",
+   "name": "創業家",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "8487",
+   "name": "愛爾達-創",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  },
+  {
+   "code": "8499",
+   "name": "鼎炫-KY",
+   "market": "TWSE",
+   "sector": "電子通路與資訊",
+   "subSector": "自動化與電子材料",
+   "themes": []
+  },
+  {
+   "code": "8932",
+   "name": "智通*",
+   "market": "TPEx",
+   "sector": "電子通路與資訊",
+   "subSector": "電商與數位平台",
+   "themes": []
+  }
+ ]
+}
