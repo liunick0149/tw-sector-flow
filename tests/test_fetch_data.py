@@ -41,6 +41,11 @@ class TestClassify(unittest.TestCase):
         self.assertIn(c["subSector"], ("封裝", "測試與封測介面"))
         self.assertEqual(fd.classify("0050", "元大台灣50", "", "", {})["sector"], "ETF")
 
+    def test_industry_code(self):
+        self.assertEqual(fd.classify("2881", "富邦金", "17", "金融控股", {})["sector"], "金融保險")
+        self.assertEqual(fd.classify("2603", "長榮", "15", "貨櫃運輸", {})["sector"], "航運")
+        self.assertEqual(fd.classify("2330", "台積電", 24, "晶圓代工", {})["subSector"], "晶圓代工")
+
 
 class TestAggregate(unittest.TestCase):
     def _stock(self, code, sector, sub, total, pct):
