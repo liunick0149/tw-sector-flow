@@ -57,6 +57,16 @@ class TestAggregate(unittest.TestCase):
         self.assertEqual(majors["半導體"]["totalAmt"], 60)
 
 
+class TestStockCode(unittest.TestCase):
+    def test_filter_warrants(self):
+        self.assertTrue(fd.is_stock_code("2330"))
+        self.assertTrue(fd.is_stock_code("0050"))
+        self.assertTrue(fd.is_stock_code("006208"))
+        self.assertFalse(fd.is_stock_code("030001"))   # 權證
+        self.assertFalse(fd.is_stock_code("700001"))   # 權證
+        self.assertFalse(fd.is_stock_code("020001"))   # ETN
+
+
 class TestSeedData(unittest.TestCase):
     def test_seed_reconciles_and_tsmc(self):
         root = Path(__file__).resolve().parent.parent
