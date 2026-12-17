@@ -35,7 +35,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
-DAILY_DIR = DATA_DIR / "daily"
+# v2: 舊 daily 快取含權證與錯誤漲跌符號，換目錄強制重抓（workflow 之後改 commit 此目錄）
+DAILY_DIR = DATA_DIR / "daily-v2"
 CLASSIFICATION_PATH = ROOT / "classification.json"
 TAIPEI = timezone(timedelta(hours=8))
 UA = {"User-Agent": "tw-sector-flow/1.0 (personal, <10 users; daily post-market)"}
