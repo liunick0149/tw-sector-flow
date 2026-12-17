@@ -42,3 +42,5 @@ python3 -m http.server 8000
 # 開 http://localhost:8000
 python3 -m unittest discover tests   # 離線測試
 ```
+
+網站：https://liunick0149.github.io/tw-sector-flow/
