@@ -93,6 +93,20 @@ INDUSTRY_TO_MAJOR = {
     "觀光餐旅": "營建與生活", "貿易百貨": "營建與生活", "文化創意業": "營建與生活",
     "運動休閒": "營建與生活", "居家生活": "營建與生活", "數位雲端": "電子通路與資訊",
     "農業科技": "營建與生活", "其他業": "營建與生活", "存託憑證": "存託憑證",
+    "金融保險": "金融保險", "觀光餐旅業": "營建與生活", "貿易百貨業": "營建與生活",
+    "建材營造業": "營建與生活", "航運": "航運", "生技醫療": "生技醫療",
+    # 官方產業別代碼（TWSE/TPEx 公司基本資料的「產業別」為代碼而非名稱）
+    "01": "原物料", "02": "傳產製造", "03": "原物料", "04": "傳產製造",
+    "05": "傳產製造", "06": "傳產製造", "07": "原物料", "08": "原物料",
+    "09": "原物料", "10": "原物料", "11": "原物料", "12": "傳產製造",
+    "14": "營建與生活", "15": "航運", "16": "營建與生活", "17": "金融保險",
+    "18": "營建與生活", "19": "營建與生活", "20": "營建與生活",
+    "21": "原物料", "22": "生技醫療", "23": "原物料", "24": "半導體",
+    "25": "電腦及週邊", "26": "光電", "27": "通信網路", "28": "電子零組件",
+    "29": "電子通路與資訊", "30": "電子通路與資訊", "31": "電子通路與資訊",
+    "32": "營建與生活", "33": "營建與生活", "34": "電子通路與資訊",
+    "35": "綠能環保", "36": "電子通路與資訊", "37": "營建與生活",
+    "38": "營建與生活",
 }
 
 # 子板塊關鍵字規則（依序比對公司名稱+主要業務；先比對者優先）
@@ -243,6 +257,9 @@ def classify(code: str, name: str, industry: str, business: str,
         return {"sector": "ETF", "subSector": "ETF", "themes": []}
     if industry == "存託憑證" or name.endswith("-DR"):
         return {"sector": "存託憑證", "subSector": "存託憑證", "themes": []}
+    industry = str(industry or "").strip()
+    if industry.isdigit():
+        industry = industry.zfill(2)
     major = INDUSTRY_TO_MAJOR.get(industry, "未分類")
     sub = None
     for cand, kws in SUB_RULES:
@@ -468,10 +485,21 @@ def fetch_market(d: date) -> dict:
         payload = http_json(
             f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={ymd}&type=IND&response=json")
         for table in payload.get("tables") or []:
+            fields = table.get("fields") or []
+            idx = {f: i for i, f in enumerate(fields)}
+            pct_i = next((i for f, i in idx.items() if "百分比" in f), None)
+            sign_i = next((i for f, i in idx.items() if "漲跌" in f and "百分比" not in f
+                           and "點數" not in f), None)
             for row in table.get("data") or []:
                 if row and "發行量加權股價指數" in str(row[0]):
                     market["taiexClose"] = num(row[1])
-                    market["taiexPct"] = num(str(row[-1]).replace("%", ""))
+                    if pct_i is not None and pct_i < len(row):
+                        pct = num(str(row[pct_i]).replace("%", ""))
+                        if pct is not None and sign_i is not None and sign_i < len(row):
+                            s = str(row[sign_i])
+                            if ("-" in s or "－" in s or "跌" in s) and pct > 0:
+                                pct = -pct
+                        market["taiexPct"] = pct
     except Exception as e:
         errors.append(f"taiex: {e}")
     try:  # 融資餘額（上市）
@@ -584,6 +612,7 @@ def build_day(d: date, known: dict, company: dict) -> dict:
             return shares * close if shares is not None and close else None
         stocks.append({
             "code": code, "name": meta.get("name", ""), "market": market,
+            "industry": meta.get("industry", ""), "business": meta.get("business", ""),
             "sector": cls["sector"], "subSector": cls["subSector"], "themes": cls["themes"],
             "close": close, "pct": q.get("pct"), "volume": q.get("volume"),
             "foreignShares": inst.get("foreignShares"), "trustShares": inst.get("trustShares"),
@@ -627,7 +656,8 @@ def assemble(days_data: list[dict]) -> dict:
                 "foreignShares": s["foreignShares"], "trustShares": s["trustShares"],
                 "dealerShares": s["dealerShares"], "totalShares": s["totalShares"],
                 "totalAmt": s["totalAmt"]})
-    stocks = latest["stocks"]
+    stocks = [{k: v for k, v in s.items() if k not in ("industry", "business")}
+              for s in latest["stocks"]]
     other = [s for s in stocks if s["subSector"].startswith("其他")]
     unclassified = [s for s in stocks if s["sector"] == "未分類"]
     market = dict(latest["market"])
@@ -673,11 +703,19 @@ def main() -> int:
     end = date.fromisoformat(args.end) if args.end else datetime.now(TAIPEI).date()
     DAILY_DIR.mkdir(parents=True, exist_ok=True)
     known, company = load_known(), fetch_company_info()
+    print(f"known classification: {len(known)}; company info: {len(company)}", flush=True)
     days_data = []
     for d in trading_days(end, args.days):
         path = DAILY_DIR / f"{d.isoformat()}.json"
         if path.exists() and not args.force:
-            days_data.append(json.loads(path.read_text(encoding="utf-8")))
+            day = json.loads(path.read_text(encoding="utf-8"))
+            for s in day["stocks"]:  # 用最新分類規則重算快取（不需重抓）
+                if s.get("industry") or s.get("business"):
+                    cls = classify(s["code"], s.get("name", ""), s.get("industry", ""),
+                                   s.get("business", ""), known)
+                    s.update(sector=cls["sector"], subSector=cls["subSector"],
+                             themes=cls["themes"])
+            days_data.append(day)
             continue
         print(f"fetch {d} ...", flush=True)
         day = build_day(d, known, company)
