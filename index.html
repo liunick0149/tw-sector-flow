@@ -111,7 +111,7 @@ const HELP={
  margin:["融資餘額","上市融資餘額（金額）與較前一交易日的增減。融資增加代表散戶槓桿部位上升，減少則相反。"],
  coverage:["分類覆蓋","本站自建分類：每檔個股只歸入一個主要子板塊，子板塊加總等於大板塊；題材是另外的重疊標籤，一檔可屬多個題材，題材加總不可與板塊合計比較。分不準的個股先歸在各大板塊的「其他」子類，並在此揭露檔數。"],
  flow:["法人資金流向與分類邏輯","大板塊、子板塊、題材三種層級：每檔個股有一個主要子板塊（隸屬一個大板塊），另可掛多個題材標籤。板塊金額是成分股法人買賣超股數×收盤價估算的加總；「在買／在賣」是成分股中法人買超／賣超的檔數。分類為本站自建整理，非官方產業別。"],
- bubble:["泡泡圖四象限","橫軸是板塊當日漲跌幅，縱軸是法人買賣超金額，泡泡大小是法人進出規模（買賣超絕對值加總）。四象限：右上紅色＝價漲法人買，左上琥珀＝價跌法人買（逆勢承接），右下藍色＝價漲法人賣（漲勢中調節），左下綠色＝價跌法人賣。泡泡顏色跟著所在象限變。軌跡點是該板塊前幾日的位置，滑鼠移上去看當日資料；點泡泡或軌跡點可鎖定整條鏈逐點追蹤。座標預設自動伸縮：未鎖定時依目前顯示板塊在目前日期的漲跌幅與金額即時調整，單一板塊金額很大時軸跟著放大；點泡泡鎖定後，座標改以該板塊整條軌跡鏈（目前軌跡長度內所有歷史點與目前泡泡）的範圍為基準伸縮並留邊距，鏈上所有點都完整落在圖內不貼邊，其他板塊超出範圍會貼邊變淡，取消鎖定回到全圖尺度。也可切固定尺度（近20日範圍）方便跨日對照，固定模式下鎖定仍以固定尺度為準、軌跡點可能貼邊。縱軸為平方根尺度，實際金額看資訊卡。鎖定某點後，前一天與後一天的點會有光暈與日期標籤暗示，方便沿鏈追蹤。"],
+ bubble:["泡泡圖四象限","橫軸是板塊當日漲跌幅，縱軸是法人買賣超金額，泡泡大小是法人進出規模（買賣超絕對值加總）。四象限：右上紅色＝價漲法人買，左上琥珀＝價跌法人買（逆勢承接），右下藍色＝價漲法人賣（漲勢中調節），左下綠色＝價跌法人賣。泡泡顏色跟著所在象限變。軌跡點是該板塊前幾日的位置，滑鼠移上去看當日資料；點泡泡或軌跡點可鎖定整條鏈逐點追蹤。座標預設自動伸縮：未鎖定時依目前顯示板塊在目前日期的漲跌幅與金額即時調整，單一板塊金額很大時軸跟著放大；點泡泡鎖定後，座標改以該板塊整條軌跡鏈（目前軌跡長度內所有歷史點與目前泡泡）的範圍為基準伸縮並留邊距，鏈上所有點都完整落在圖內不貼邊，其他板塊超出範圍會貼邊變淡，取消鎖定回到全圖尺度。也可切固定尺度（近20日範圍）方便跨日對照，固定模式下鎖定仍以固定尺度為準、軌跡點可能貼邊。縱軸為平方根尺度，實際金額看資訊卡。鎖定某點後，前一天與後一天的點會有光暈與日期標籤暗示，方便沿鏈追蹤。鎖定狀態下點鏈上的點優先於附近其他板塊的大泡泡，不會誤跳去別的板塊；要換板塊請點在鏈點範圍外、明確點到其他泡泡。"],
  rank:["排行榜定義","板塊排行依所選期間（1／5／10／20個交易日）法人買賣超估算金額加總排序；期間漲跌幅為逐日漲跌幅複利。個股異常進出依今日法人買賣超估算金額的絕對值排序，金額大不必然代表異常，仍須對照個股平日量能。"],
  sector:["板塊詳情","顯示該板塊今日漲跌、法人買賣超與外資／投信／自營商拆分，下方為成分股清單（依法人買賣超排序）。金額為買賣超股數×收盤價估算。題材成分可與其他題材重疊。"],
  stock:["個股詳情","收盤價、漲跌幅與三大法人買賣超估算金額；下方為近30日股價走勢與逐日法人買賣超股數（官方公布值）。星號可加入自選。"],
@@ -226,7 +226,7 @@ function renderBubble(){
    <button data-scale="fixed" class="${scaleMode==="fixed"?"on":""}">固定尺度</button>
    <span class="small" id="scaleInfo"></span></div>
    <div id="bubbleWrap"><canvas id="cv" width="900" height="640"></canvas><div id="tip"></div></div>
-   <p class="small">橫軸：漲跌幅%｜縱軸：法人買賣超（億）｜泡泡大小：法人進出規模。滑鼠移到軌跡點看當日資料；點泡泡或軌跡點鎖定整條鏈。</p>
+   <p class="small">橫軸：漲跌幅%｜縱軸：法人買賣超（億）｜泡泡大小：法人進出規模。滑鼠移到軌跡點看當日資料；點泡泡或軌跡點鎖定整條鏈，鎖定後點鏈上點不會被附近大泡泡攔截。</p>
    <div id="lockPanel" style="display:${lock?"block":"none"}"></div>
    <div class="seg"><button id="play">${playing?"暫停":"▶ 回放近20日"}</button>
    <span class="small" id="fdate">${frames[frameIdx].date}（${frameIdx+1}/${frames.length}）</span></div>
@@ -293,7 +293,7 @@ function startPlay(){frameIdx=0;anim=null;playing=setInterval(()=>{const f=D.fra
   const s=$("#slider");if(s){s.value=frameIdx;drawBubble();renderLockPanel();
   $("#fdate").textContent=`${f[frameIdx].date}（${frameIdx+1}/${f.length}）`}},1000)}
 function stopPlay(){if(playing){clearInterval(playing);playing=null}}
-let bubblePts=[],trailPts=[];
+let bubblePts=[],trailPts=[],lockHintDates=new Set();
 function hexRgb(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
 function mixColor(a,b,t){const A=hexRgb(a),B=hexRgb(b);
   return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(",")})`}
@@ -392,7 +392,7 @@ function drawBubble(){
   ctx.textAlign="right";ctx.fillText(`+${xmax.toFixed(1)}%`,W-10,Y(0)+24);
   const highlight=lock?lock.name:hoverName;
   const gmax=Math.max(...frames.flatMap(f=>f.items.map(i=>i.grossAmt||0)),1);
-  bubblePts=[];trailPts=[];
+  bubblePts=[];trailPts=[];lockHintDates=new Set();
   // 軌跡（先畫，非高亮者先、高亮者後）
   const ordered=[...items].sort((a,b)=>(a.sector===highlight)-(b.sector===highlight));
   for(const it of ordered){
@@ -408,6 +408,8 @@ function drawBubble(){
     if(lock&&lock.name===it.sector){
       selIdx=coords.findIndex(c=>c.p.date===lock.date);
       if(selIdx<0&&coords.length){selIdx=coords.length-1;lock.date=coords[selIdx].p.date}
+      for(const j of[selIdx-1,selIdx+1])
+        if(coords[j])lockHintDates.add(coords[j].p.date);
     }
     const adjSeg=i=>selIdx>=0&&(i===selIdx||i===selIdx+1); // 線段 i 連接 i-1 -> i
     for(let i=1;i<coords.length;i++){
@@ -460,7 +462,8 @@ function drawBubble(){
       if(selPt){ctx.strokeStyle="#fff";ctx.lineWidth=2.5;ctx.stroke()}
       if(isHi){ctx.fillStyle="#e8eef4";ctx.font="16px sans-serif";ctx.textAlign="center";
         ctx.fillText(c.p.date.slice(5).replace("-","/"),c.x,c.y-12)}
-      trailPts.push({x:c.x,y:c.y,r:12,name:it.sector,date:c.p.date,idx:c.p.idx,item:c.p.item});
+      trailPts.push({x:c.x,y:c.y,r:12,name:it.sector,date:c.p.date,idx:c.p.idx,item:c.p.item,
+        hint:!!(lock&&lock.name===it.sector&&lockHintDates.has(c.p.date))});
     });
   }
   // 泡泡
@@ -486,7 +489,8 @@ function drawBubble(){
       ctx.fillText(it.sector,x,y+6);
     }
     ctx.globalAlpha=1;
-    bubblePts.push({x,y,r,name:it.sector,date:frames[frameIdx].date,idx:frameIdx,item:it});
+    bubblePts.push({x,y,r,name:it.sector,date:frames[frameIdx].date,idx:frameIdx,item:it,
+      hint:!!(lock&&lock.name===it.sector&&lockHintDates.has(frames[frameIdx].date))});
   }
   if(!items.length){ctx.fillStyle="#93a3b5";ctx.font="20px sans-serif";ctx.textAlign="center";
     ctx.fillText("未勾選任何板塊",W/2,H/2)}
@@ -508,10 +512,31 @@ function bindCanvas(){
            y:(e.clientY-rect.top)*cv.height/rect.height,rect}};
   const hitTrail=p=>[...trailPts].reverse().find(q=>(p.x-q.x)**2+(p.y-q.y)**2<=Math.max(q.r,14)**2);
   const hitBubble=p=>[...bubblePts].reverse().find(q=>(p.x-q.x)**2+(p.y-q.y)**2<=q.r**2);
+  // 鎖定中：鎖定鏈每個點（含目前泡泡與前/後一天暗示點）命中優先於其他板塊泡泡，
+  // 熱區放大（一般點約22px、暗示點約26px），以離游標最近的鏈點判定；
+  // 只有點在鏈點熱區外、明確點到其他泡泡才換鎖定
+  const hitChain=p=>{
+    if(!lock)return null;
+    const cands=[
+      ...trailPts.filter(q=>q.name===lock.name)
+        .map(q=>({...q,hot:q.hint?26:22,chain:true})),
+      ...bubblePts.filter(q=>q.name===lock.name)
+        .map(q=>({...q,hot:Math.max(q.r,q.hint?26:22),chain:true}))];
+    let best=null,bd=Infinity;
+    for(const q of cands){
+      const d=(p.x-q.x)**2+(p.y-q.y)**2;
+      if(d<=q.hot**2&&d<bd){best=q;bd=d}
+    }
+    return best;
+  };
+  const pickHit=p=>{
+    if(lock)return hitChain(p)||hitBubble(p);
+    return hitTrail(p)||hitBubble(p);
+  };
   cv.onmousemove=e=>{
-    const p=pos(e),tp=hitTrail(p),bp=tp?null:hitBubble(p);
-    const hit=tp||bp;
-    if(lock&&hit&&hit.name!==lock.name){tip.style.display="none";return}
+    const p=pos(e),hit=pickHit(p);
+    const tp=hit&&(hit.chain||trailPts.includes(hit))?hit:null;
+    const bp=hit&&!tp?hit:null;
     if(!lock){const hn=hit?hit.name:null;
       if(hn!==hoverName){hoverName=hn;drawBubble()}}
     if(tp){
@@ -527,7 +552,7 @@ function bindCanvas(){
   cv.onmouseleave=()=>{tip.style.display="none";
     if(!lock&&hoverName){hoverName=null;drawBubble()}};
   cv.onclick=e=>{
-    const p=pos(e),hit=hitTrail(p)||hitBubble(p);
+    const p=pos(e),hit=pickHit(p);
     if(!hit)return; // 點空白不解除鎖定
     lock={level,name:hit.name,date:hit.date};
     hoverName=null;tip.style.display="none";
