@@ -625,10 +625,18 @@ def build_day(d: date, known: dict, company: dict) -> dict:
 
 
 def load_known() -> dict:
-    if CLASSIFICATION_PATH.exists():
-        data = json.loads(CLASSIFICATION_PATH.read_text(encoding="utf-8"))
-        return {s["code"]: s for s in data.get("stocks", [])}
-    return {}
+    """讀 classification.json；支援完整版精簡編碼（sectors/subs/themes 索引表
+    + stocks 為 [code, sectorIdx, subIdx, [themeIdx...]]）與舊版物件清單。"""
+    if not CLASSIFICATION_PATH.exists():
+        return {}
+    data = json.loads(CLASSIFICATION_PATH.read_text(encoding="utf-8"))
+    stocks = data.get("stocks", [])
+    if stocks and isinstance(stocks[0], list):
+        sectors, subs, themes = data["sectors"], data["subs"], data["themes"]
+        return {code: {"code": code, "sector": sectors[si], "subSector": subs[bi],
+                       "themes": [themes[ti] for ti in tis]}
+                for code, si, bi, tis in stocks}
+    return {s["code"]: s for s in stocks}
 
 
 def trading_days(end: date, count: int) -> list[date]:
