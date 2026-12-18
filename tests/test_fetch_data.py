@@ -83,5 +83,74 @@ class TestSeedData(unittest.TestCase):
         self.assertEqual(len(data["frames"]["theme"]), 20)
 
 
+class TestQuotesTurnover(unittest.TestCase):
+    def test_twse_turnover(self):
+        payload = {"tables": [{"fields": ["證券代號", "證券名稱", "成交股數", "成交金額",
+                                          "收盤價", "漲跌(+/-)", "漲跌價差"],
+                               "data": [["2330", "台積電", "10,000,000", "15,000,000,000",
+                                         "1,500", "+", "15"]]}]}
+        q = fd.parse_twse_quotes(payload)["2330"]
+        self.assertEqual(q["turnoverAmt"], 15000000000)
+        self.assertEqual(q["volume"], 10000000)
+
+    def test_tpex_turnover_variants(self):
+        for field in ("成交金額", "成交金額(元)", "TransactionAmount"):
+            payload = {"tables": [{"fields": ["代號", "名稱", "收盤", "漲跌", "成交股數", field],
+                                   "data": [["6488", "環球晶", "500", "5", "1,000,000",
+                                             "500,000,000"]]}]}
+            q = fd.parse_tpex_quotes(payload)["6488"]
+            self.assertEqual(q["turnoverAmt"], 500000000, field)
+        payload = {"tables": [{"fields": ["代號", "收盤", "漲跌"],
+                               "data": [["6488", "500", "5"]]}]}
+        self.assertIsNone(fd.parse_tpex_quotes(payload)["6488"]["turnoverAmt"])
+
+
+class TestMiQfiis(unittest.TestCase):
+    def test_parse_ratio_issued_and_date(self):
+        payload = {"date": "20261216", "title": "115年12月16日 外資及陸資投資持股統計",
+                   "fields": ["證券代號", "證券名稱", "國際證券編碼", "發行股數",
+                              "外資及陸資尚可投資股數", "全體外資及陸資持有股數",
+                              "外資及陸資尚可投資比率", "全體外資及陸資持股比率",
+                              "外資及陸資共用法令投資上限比率", "陸資法令投資上限比率"],
+                   "data": [["2330", "台積電", "TW0002330008", "25,932,370,805",
+                             "7,000,000,000", "18,932,370,805", "27.00", "73.00",
+                             "100.00", "100.00"]]}
+        out = fd.parse_mi_qfiis(payload)["2330"]
+        self.assertEqual(out["foreignHoldingRatio"], 73.0)
+        self.assertEqual(out["foreignHoldingDate"], "2026-12-16")
+        self.assertEqual(out["sharesOutstanding"], 25932370805)
+
+    def test_roc_title_date_and_missing(self):
+        payload = {"title": "115年12月16日 外資及陸資投資持股統計",
+                   "fields": ["證券代號", "全體外資及陸資持股比率"],
+                   "data": [["1101", "13.40"]]}
+        out = fd.parse_mi_qfiis(payload)["1101"]
+        self.assertEqual(out["foreignHoldingDate"], "2026-12-16")
+        self.assertIsNone(out["sharesOutstanding"])
+        self.assertEqual(fd.parse_mi_qfiis({"fields": [], "data": []}), {})
+
+
+class TestSharesOutstanding(unittest.TestCase):
+    def test_company_row_variants(self):
+        self.assertEqual(fd.shares_from_company_row(
+            {"已發行普通股數或TDR原股發行股數": "25,932,370,805"}), 25932370805)
+        self.assertEqual(fd.shares_from_company_row(
+            {"已發行普通股數或TDR原發行股數": "1000"}), 1000)
+        self.assertEqual(fd.shares_from_company_row({"IssuedShares": "2000"}), 2000)
+        self.assertIsNone(fd.shares_from_company_row({"實收資本額": "999"}))
+
+
+class TestAggregateTurnover(unittest.TestCase):
+    def test_turnover_sum_and_none(self):
+        base = {"sector": "半導體", "subSector": "晶圓代工", "themes": [],
+                "pct": 1.0, "foreignAmt": 1, "trustAmt": 0, "dealerAmt": 0,
+                "totalAmt": 1}
+        stocks = [dict(base, code="1", turnoverAmt=100),
+                  dict(base, code="2", turnoverAmt=250)]
+        self.assertEqual(fd.aggregate(stocks, "sector")[0]["turnoverAmt"], 350)
+        stocks = [dict(base, code="1"), dict(base, code="2", turnoverAmt=None)]
+        self.assertIsNone(fd.aggregate(stocks, "sector")[0]["turnoverAmt"])
+
+
 if __name__ == "__main__":
     unittest.main()

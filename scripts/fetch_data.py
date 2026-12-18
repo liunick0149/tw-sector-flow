@@ -3,7 +3,7 @@
 
 資料來源（公開盤後資料）：
   - 臺灣證券交易所 TWSE：T86 三大法人買賣超日報、MI_INDEX 每日收盤行情、
-    MI_MARGN 融資融券餘額、OpenAPI 上市公司基本資料
+    MI_MARGN 融資融券餘額、MI_QFIIS 外資持股統計、OpenAPI 上市公司基本資料
   - 證券櫃檯買賣中心 TPEx：上櫃三大法人買賣超、上櫃每日收盤行情、
     OpenAPI 上櫃公司基本資料
   - 臺灣期貨交易所 TAIFEX：外資台指期未平倉、選擇權 Put/Call 比
@@ -376,6 +376,108 @@ def parse_tpex_insti(payload) -> dict[str, dict]:
     return out
 
 
+def parse_twse_quotes(payload: dict) -> dict[str, dict]:
+    """MI_INDEX 每日收盤行情 -> {code: {close, pct, volume, turnoverAmt}}。"""
+    quotes = {}
+    for table in payload.get("tables") or []:
+        fields = table.get("fields") or []
+        if "證券代號" not in fields:
+            continue
+        idx = {f: i for i, f in enumerate(fields)}
+        for row in table.get("data") or []:
+            code = str(row[idx["證券代號"]]).strip()
+            close = num(row[idx["收盤價"]]) if "收盤價" in idx else None
+            sign_raw = str(row[idx["漲跌(+/-)"]]) if "漲跌(+/-)" in idx else ""
+            sign = -1 if ("跌" in sign_raw or "-" in sign_raw or "－" in sign_raw) else 1
+            diff = num(row[idx["漲跌價差"]]) if "漲跌價差" in idx else None
+            pct = (sign * diff / (close - sign * diff) * 100) if close and diff is not None and close != sign * diff else None
+            quotes[code] = {
+                "close": close, "pct": pct,
+                "volume": num(row[idx["成交股數"]]) if "成交股數" in idx else None,
+                "turnoverAmt": num(row[idx["成交金額"]]) if "成交金額" in idx else None}
+    return quotes
+
+
+def parse_tpex_quotes(payload: dict) -> dict[str, dict]:
+    """TPEx 上櫃每日收盤行情 -> 同上。成交金額欄位名稱容錯比對。"""
+    quotes = {}
+    for table in payload.get("tables") or []:
+        fields = table.get("fields") or []
+        if not any("代號" in f for f in fields):
+            continue
+        idx = {f: i for i, f in enumerate(fields)}
+        code_i = next(i for f, i in idx.items() if "代號" in f)
+        for row in table.get("data") or []:
+            code = str(row[code_i]).strip()
+            def get(*names):
+                for n in names:
+                    if n in idx:
+                        return num(row[idx[n]])
+                return None
+            close, diff = get("收盤"), get("漲跌")
+            pct = (diff / (close - diff) * 100) if close and diff is not None and close != diff else None
+            quotes[code] = {
+                "close": close, "pct": pct,
+                "volume": get("成交股數", "TradingShares"),
+                "turnoverAmt": get("成交金額", "成交金額(元)", "成交值",
+                                   "TransactionAmount", "TradingAmount")}
+    return quotes
+
+
+def _qfiis_date(payload: dict, fallback: str | None) -> str | None:
+    raw = str(payload.get("date") or "").strip()
+    if re.fullmatch(r"\d{8}", raw):
+        return f"{raw[:4]}-{raw[4:6]}-{raw[6:]}"
+    m = re.search(r"(\d{2,3})年(\d{1,2})月(\d{1,2})日", str(payload.get("title") or ""))
+    if m:  # 民國年
+        return f"{int(m.group(1)) + 1911:04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+    return fallback
+
+
+def parse_mi_qfiis(payload: dict, fallback_date: str | None = None) -> dict[str, dict]:
+    """TWSE MI_QFIIS 外資及陸資投資持股統計 ->
+    {code: {foreignHoldingRatio, foreignHoldingDate, sharesOutstanding}}。
+
+    官方欄位：證券代號、發行股數、全體外資及陸資持股比率。
+    統計落後約一日，日期以 payload 的 date/title 為準，缺漏用 fallback。
+    """
+    fields = payload.get("fields") or []
+    rows = payload.get("data") or []
+    if not fields and payload.get("tables"):
+        table = payload["tables"][0]
+        fields = table.get("fields") or []
+        rows = table.get("data") or []
+    idx = {f: i for i, f in enumerate(fields)}
+    if "證券代號" not in idx:
+        return {}
+    ratio_i = next((i for f, i in idx.items()
+                    if "持股比率" in f and "尚可" not in f and "上限" not in f), None)
+    issued_i = next((i for f, i in idx.items() if f == "發行股數"), None)
+    stat_date = _qfiis_date(payload, fallback_date)
+    out = {}
+    for row in rows:
+        code = str(row[idx["證券代號"]]).strip()
+        if not code:
+            continue
+        out[code] = {
+            "foreignHoldingRatio": num(row[ratio_i]) if ratio_i is not None else None,
+            "foreignHoldingDate": stat_date,
+            "sharesOutstanding": num(row[issued_i]) if issued_i is not None else None}
+    return out
+
+
+def shares_from_company_row(row: dict) -> float | None:
+    """公司基本資料已發行股數（上市中文欄位／上櫃英文欄位容錯）。"""
+    for k, v in row.items():
+        key = str(k)
+        if ("已發行" in key and "股數" in key) or key in (
+                "IssuedShares", "IssueShares", "SharesIssued", "IssuedShare"):
+            val = num(v)
+            if val:
+                return val
+    return None
+
+
 def aggregate(stocks: list[dict], key: str) -> list[dict]:
     """依 sector/subSector/themes 彙總；回傳 agg 列表（金額為估算）。"""
     groups: dict[str, list[dict]] = {}
@@ -399,6 +501,7 @@ def aggregate(stocks: list[dict], key: str) -> list[dict]:
             "foreignAmt": total("foreignAmt"), "trustAmt": total("trustAmt"),
             "dealerAmt": total("dealerAmt"), "totalAmt": total("totalAmt"),
             "grossAmt": sum(abs(m["totalAmt"]) for m in members if m.get("totalAmt") is not None),
+            "turnoverAmt": total("turnoverAmt"),
             "buying": sum(1 for m in members if (m.get("totalAmt") or 0) > 0),
             "selling": sum(1 for m in members if (m.get("totalAmt") or 0) < 0),
             "up": sum(1 for m in members if (m.get("pct") or 0) > 0),
@@ -427,24 +530,9 @@ def fetch_twse_day(d: date) -> dict:
     ymd = d.strftime("%Y%m%d")
     insti = parse_t86(http_json(
         f"https://www.twse.com.tw/rwd/zh/fund/T86?date={ymd}&selectType=ALL&response=json"))
-    quotes = {}
     payload = http_json(
         f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={ymd}&type=ALLBUT0999&response=json")
-    for table in payload.get("tables") or []:
-        fields = table.get("fields") or []
-        if "證券代號" not in fields:
-            continue
-        idx = {f: i for i, f in enumerate(fields)}
-        for row in table.get("data") or []:
-            code = str(row[idx["證券代號"]]).strip()
-            close = num(row[idx.get("收盤價", -1)]) if "收盤價" in idx else None
-            sign_raw = str(row[idx["漲跌(+/-)"]]) if "漲跌(+/-)" in idx else ""
-            sign = -1 if ("跌" in sign_raw or "-" in sign_raw or "－" in sign_raw) else 1
-            diff = num(row[idx.get("漲跌價差", -1)]) if "漲跌價差" in idx else None
-            pct = (sign * diff / (close - sign * diff) * 100) if close and diff is not None and close != sign * diff else None
-            quotes[code] = {"close": close, "pct": pct,
-                            "volume": num(row[idx.get("成交股數", -1)]) if "成交股數" in idx else None}
-    return {"insti": insti, "quotes": quotes}
+    return {"insti": insti, "quotes": parse_twse_quotes(payload)}
 
 
 def fetch_tpex_day(d: date) -> dict:
@@ -452,28 +540,10 @@ def fetch_tpex_day(d: date) -> dict:
     insti = parse_tpex_insti(http_json(
         "https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?"
         + urllib.parse.urlencode({"date": ds, "type": "Daily", "sect": "AL", "response": "json"})))
-    quotes = {}
     payload = http_json(
         "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?"
         + urllib.parse.urlencode({"date": ds, "type": "EW", "response": "json"}))
-    tables = payload.get("tables") or []
-    for table in tables:
-        fields = table.get("fields") or []
-        if not any("代號" in f for f in fields):
-            continue
-        idx = {f: i for i, f in enumerate(fields)}
-        code_i = next(i for f, i in idx.items() if "代號" in f)
-        for row in table.get("data") or []:
-            code = str(row[code_i]).strip()
-            def get(*names):
-                for n in names:
-                    if n in idx:
-                        return num(row[idx[n]])
-                return None
-            close, diff = get("收盤"), get("漲跌")
-            pct = (diff / (close - diff) * 100) if close and diff is not None and close != diff else None
-            quotes[code] = {"close": close, "pct": pct, "volume": get("成交股數")}
-    return {"insti": insti, "quotes": quotes}
+    return {"insti": insti, "quotes": parse_tpex_quotes(payload)}
 
 
 def fetch_market(d: date) -> dict:
@@ -570,7 +640,8 @@ def fetch_company_info() -> dict[str, dict]:
         for r in http_json("https://openapi.twse.com.tw/v1/opendata/t187ap03_L"):
             info[str(r.get("公司代號", "")).strip()] = {
                 "name": r.get("公司簡稱", ""), "market": "TWSE",
-                "industry": r.get("產業別", ""), "business": r.get("主要業務", "")}
+                "industry": r.get("產業別", ""), "business": r.get("主要業務", ""),
+                "sharesOutstanding": shares_from_company_row(r)}
     except Exception as e:
         print(f"warn: TWSE company info {e}", file=sys.stderr)
     try:
@@ -580,10 +651,38 @@ def fetch_company_info() -> dict[str, dict]:
                 info[code] = {"name": r.get("CompanyAbbreviation") or r.get("公司簡稱", ""),
                               "market": "TPEx",
                               "industry": r.get("SecuritiesIndustryCode") or r.get("產業別", ""),
-                              "business": r.get("主要業務", "")}
+                              "business": r.get("主要業務", ""),
+                              "sharesOutstanding": shares_from_company_row(r)}
     except Exception as e:
         print(f"warn: TPEx company info {e}", file=sys.stderr)
     return info
+
+
+def fetch_foreign_holding(end: date) -> tuple[dict, str | None]:
+    """MI_QFIIS 最新外資持股（統計落後約一日，往回找最近有資料的日期）。
+
+    回傳 ({code: {...}}, error)；失敗回傳空 dict 與錯誤訊息，前端顯示待補。
+    上櫃來源未接，TPEx 個股不填。
+    """
+    errors = []
+    for back in range(0, 6):
+        d = end - timedelta(days=back)
+        if d.weekday() >= 5:
+            continue
+        try:
+            payload = http_json(
+                "https://www.twse.com.tw/rwd/zh/fund/MI_QFIIS?"
+                + urllib.parse.urlencode({"date": d.strftime("%Y%m%d"),
+                                          "selectType": "ALLBUT0999",
+                                          "response": "json"}),
+                retries=2, timeout=20)
+            out = parse_mi_qfiis(payload, fallback_date=d.isoformat())
+            if out:
+                return out, None
+            errors.append(f"{d}: MI_QFIIS 無資料")
+        except Exception as e:
+            errors.append(f"{d}: {e}")
+    return {}, "MI_QFIIS: " + "; ".join(errors)
 
 
 def build_day(d: date, known: dict, company: dict) -> dict:
@@ -615,6 +714,9 @@ def build_day(d: date, known: dict, company: dict) -> dict:
             "industry": meta.get("industry", ""), "business": meta.get("business", ""),
             "sector": cls["sector"], "subSector": cls["subSector"], "themes": cls["themes"],
             "close": close, "pct": q.get("pct"), "volume": q.get("volume"),
+            "turnoverAmt": q.get("turnoverAmt"),
+            "sharesOutstanding": meta.get("sharesOutstanding"),
+            "foreignHoldingRatio": None, "foreignHoldingDate": None,
             "foreignShares": inst.get("foreignShares"), "trustShares": inst.get("trustShares"),
             "dealerShares": inst.get("dealerShares"), "totalShares": inst.get("totalShares"),
             "foreignAmt": amt(inst.get("foreignShares")), "trustAmt": amt(inst.get("trustShares")),
@@ -663,7 +765,8 @@ def assemble(days_data: list[dict]) -> dict:
                 "date": d["date"], "close": s["close"], "pct": s["pct"],
                 "foreignShares": s["foreignShares"], "trustShares": s["trustShares"],
                 "dealerShares": s["dealerShares"], "totalShares": s["totalShares"],
-                "totalAmt": s["totalAmt"]})
+                "totalAmt": s["totalAmt"], "volume": s.get("volume"),
+                "turnoverAmt": s.get("turnoverAmt")})
     stocks = [{k: v for k, v in s.items() if k not in ("industry", "business")}
               for s in latest["stocks"]]
     other = [s for s in stocks if s["subSector"].startswith("其他")]
@@ -683,6 +786,9 @@ def assemble(days_data: list[dict]) -> dict:
         "trustAmount": sum(s["trustAmt"] or 0 for s in stocks),
         "dealerAmount": sum(s["dealerAmt"] or 0 for s in stocks),
     })
+    _turnover = sum(s["turnoverAmt"] for s in stocks if s.get("turnoverAmt"))
+    if _turnover:
+        market["turnoverAmount"] = _turnover
     return {
         "meta": {
             "latestDate": latest["date"],
@@ -723,6 +829,9 @@ def main() -> int:
                                    s.get("business", ""), known)
                     s.update(sector=cls["sector"], subSector=cls["subSector"],
                              themes=cls["themes"])
+                if not s.get("sharesOutstanding"):
+                    s["sharesOutstanding"] = company.get(
+                        s["code"], {}).get("sharesOutstanding")
             days_data.append(day)
             continue
         print(f"fetch {d} ...", flush=True)
@@ -738,6 +847,19 @@ def main() -> int:
     if not days_data:
         print("no trading-day data collected", file=sys.stderr)
         return 1
+    # 外資持股比率（MI_QFIIS，落後約一日）只注入最新一日個股；失敗標待補
+    holding, holding_err = fetch_foreign_holding(end)
+    if holding:
+        for s in days_data[-1]["stocks"]:
+            h = holding.get(s["code"])
+            if h:
+                s["foreignHoldingRatio"] = h["foreignHoldingRatio"]
+                s["foreignHoldingDate"] = h["foreignHoldingDate"]
+                if not s.get("sharesOutstanding"):
+                    s["sharesOutstanding"] = h["sharesOutstanding"]
+    elif holding_err:
+        days_data[-1]["incomplete"].append(holding_err)
+        print(f"warn: {holding_err}", file=sys.stderr)
     problems = check_reconciliation(days_data[-1]["stocks"])
     if problems:
         print("reconciliation problems:\n" + "\n".join(problems), file=sys.stderr)

@@ -67,11 +67,53 @@ font-size:11px;cursor:pointer;margin-left:5px;padding:0;vertical-align:1px;flex:
 .pickItem{display:inline-flex;align-items:center;gap:5px;background:var(--card2);border:1px solid var(--border);
 border-radius:999px;padding:5px 11px;margin:3px;font-size:14px;cursor:pointer}
 .pickItem input{accent-color:var(--accent)}
+header{position:sticky;top:0;z-index:15;background:var(--bg);border-bottom:1px solid var(--border)}
+#quickBar{display:flex;align-items:center;gap:10px;position:relative}
+#quickBtn{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:999px;
+padding:6px 14px;font-size:15px;font-weight:700;cursor:pointer}
+#quickMenu{position:absolute;top:calc(100% + 8px);left:0;min-width:280px;background:var(--card);
+border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 10px 32px rgba(0,0,0,.5);
+display:none;z-index:16}
+#quickMenu.open{display:block}
+#quickMenu button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);
+padding:10px 12px;border-radius:8px;font-size:15px;cursor:pointer}
+#quickMenu button:hover{background:var(--card2)}
+#quickMenu button.on{background:var(--card2);font-weight:700;color:var(--accent)}
+#quickMenu .qdesc{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+.badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;line-height:1.7;
+margin:2px 3px 0 0;vertical-align:1px;white-space:nowrap}
+.badge.mom{background:var(--card2);color:var(--muted);border:1px solid var(--border)}
+.badge.str-strong-buy{background:var(--up);color:#fff;border:1px solid var(--up);font-weight:700}
+.badge.str-buy{background:none;color:var(--up);border:1px solid var(--up)}
+.badge.str-neutral{background:var(--card2);color:var(--muted);border:1px solid var(--border)}
+.badge.str-sell{background:none;color:var(--down);border:1px solid var(--down)}
+.badge.str-strong-sell{background:var(--down);color:#fff;border:1px solid var(--down);font-weight:700}
+.verdict{background:var(--card2);border-left:3px solid var(--accent);border-radius:8px;
+padding:9px 12px;margin:10px 0;font-size:14px;line-height:1.65}
+.verdict .ev{display:block;font-size:12px;color:var(--muted)}
+.zbar{position:relative;height:5px;background:var(--card2);border-radius:3px;margin-top:5px;min-width:90px}
+.zbar::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted)}
+.zbar i{position:absolute;top:0;height:100%;border-radius:3px}
+.daybars{display:flex;align-items:stretch;gap:2px;height:110px;margin:10px 0 2px;
+border-bottom:1px solid var(--border);position:relative}
+.daybars .col{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative}
+.daybars .col i{display:block;width:100%;border-radius:2px}
+.daybars .col .pos{position:absolute;bottom:50%;left:0}
+.daybars .col .neg{position:absolute;top:50%;left:0}
+.daybars::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--border)}
+.sentScore{font-size:34px;font-weight:800}
+.compRow{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;
+border-bottom:1px solid var(--border)}
+.compRow:last-child{border-bottom:none}
 </style>
 </head>
 <body>
 <header>
-  <h1>台股板塊資金流向</h1>
+  <div id="quickBar">
+    <button id="quickBtn" aria-haspopup="true" aria-expanded="false">今日總覽 ▾</button>
+    <h1>台股板塊資金流向</h1>
+    <div id="quickMenu" role="menu"></div>
+  </div>
   <div class="meta" id="meta">載入中…</div>
 </header>
 <main id="app"></main>
@@ -82,6 +124,9 @@ border-radius:999px;padding:5px 11px;margin:3px;font-size:14px;cursor:pointer}
 "use strict";
 let D=null, view="overview", level="sector", period=1, frameIdx=-1, playing=null;
 let quadFilter=null, trailLen=1, lock=null, hoverName=null, anim=null;
+let memberFilter="all", curSector=null, quickOpen=false;
+let moduleOn=localStorage.getItem("insightModule")!=="off";
+let colorMode=localStorage.getItem("colorMode")==="greenUp"?"greenUp":"redUp";
 let scaleMode=localStorage.getItem("bubbleScaleMode")==="fixed"?"fixed":"auto";
 let dispScale=null, drawScheduled=false;
 function scheduleDraw(){if(drawScheduled)return;drawScheduled=true;
@@ -94,7 +139,12 @@ const cls=v=>v==null?"":v>0?"up":v<0?"down":"";
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const watch=()=>JSON.parse(localStorage.getItem("watchlist")||"[]");
 const setWatch=w=>localStorage.setItem("watchlist",JSON.stringify(w));
-const VIEWS=[["overview","總覽"],["bubble","泡泡圖"],["rank","排行"],["watch","自選"],["search","搜尋"]];
+const VIEWS=[["overview","總覽"],["bubble","泡泡圖"],["rank","排行"],["watch","自選"],["search","搜尋"],["settings","設定"]];
+const QUICK=[["overview","今日總覽","指數、情緒與今日資金方向"],
+ ["bubble","板塊泡泡圖","四象限看板塊價量位置與軌跡"],
+ ["rank","板塊排行榜","期間排行與個股進出榜單"],
+ ["watch","自選股","自己追蹤的個股清單"],
+ ["settings","設定","判讀模組與顏色偏好"]];
 const LEVELS=[["sector","大板塊"],["sub","子板塊"],["theme","題材"]];
 const QUADS={upBuy:{name:"價漲法人買",color:"#f04b4b"},
   downBuy:{name:"價跌法人買",color:"#f5a623"},
@@ -102,21 +152,115 @@ const QUADS={upBuy:{name:"價漲法人買",color:"#f04b4b"},
   downSell:{name:"價跌法人賣",color:"#2fbf71"}};
 const quadOf=it=>((it.pct||0)>=0?"up":"down")+((it.totalAmt||0)>=0?"Buy":"Sell");
 const TRAILS=[[0,"關"],[1,"前1日"],[3,"近3日"],[5,"近5日"],[10,"近10日"],[20,"近20日"]];
+const fmtFine=v=>{if(v==null||!isFinite(v))return"待補";const a=Math.abs(v),s=v<0?"-":"";
+  if(a>=1e8)return s+(a/1e8).toFixed(2)+"億";
+  if(a>=1e4)return s+(a/1e4).toFixed(a>=1e6?0:1)+"萬";
+  return s+Math.round(a).toLocaleString()+"元"};
+const fmtFineS=v=>v==null?"待補":(v>0?"+":"")+fmtFine(v);
+const isETFStock=s=>s.sector==="ETF"||/^00\d/.test(s.code||"");
+function applyColorMode(){
+  const up=colorMode==="greenUp"?"#2fbf71":"#f04b4b";
+  const down=colorMode==="greenUp"?"#f04b4b":"#2fbf71";
+  const root=document.documentElement;
+  if(root&&root.style){root.style.setProperty("--up",up);root.style.setProperty("--down",down)}
+  QUADS.upBuy.color=up;QUADS.downSell.color=down;
+}
+/* 力道標：法人買賣超金額 ÷ 成交金額；成交金額缺漏時以進出規模近似並標「·約」 */
+function strengthOf(totalAmt,turnoverAmt,approxDenom){
+  if(totalAmt==null)return null;
+  let denom=turnoverAmt,approx=false;
+  if(!(denom>0)){denom=approxDenom;approx=true}
+  if(!(denom>0))return null;
+  const ratio=totalAmt/denom;
+  const level=ratio>=.15?"strong-buy":ratio>=.05?"buy":ratio<=-.15?"strong-sell":
+    ratio<=-.05?"sell":"neutral";
+  const label={"strong-buy":"強買","buy":"買","neutral":"中性","sell":"賣","strong-sell":"強賣"}[level];
+  return{ratio,level,label,approx};
+}
+function strengthBadge(totalAmt,turnoverAmt,approxDenom){
+  if(!moduleOn)return"";
+  const st=strengthOf(totalAmt,turnoverAmt,approxDenom);
+  if(!st)return`<span class="badge str-neutral">力道待補</span>`;
+  return`<span class="badge str-${st.level}" title="力道 ${(st.ratio*100).toFixed(1)}%${st.approx?"（近似）":""}">力道${st.label}${st.approx?"·約":""}</span>`;
+}
+const stockTurnover=s=>s.turnoverAmt>0?s.turnoverAmt:null;
+const stockApprox=s=>(s.volume>0&&s.close>0)?s.volume*s.close:null;
+const stockStrength=s=>strengthBadge(s.totalAmt,stockTurnover(s),stockApprox(s));
+function seriesItems(lv,name){
+  return (D.frames[lv]||[]).map(fr=>({date:fr.date,
+    item:fr.items.find(i=>i.sector===name)})).filter(x=>x.item);
+}
+/* 動能：連買/連賣天數＋加速/放緩（近3日 vs 前3日平均絕對金額，差一成才算） */
+function momentumOf(lv,name){
+  const pts=seriesItems(lv,name);
+  if(!pts.length)return null;
+  const amts=pts.map(p=>p.item.totalAmt||0);
+  const last=amts[amts.length-1];
+  if(!last)return{streak:0,dir:0,accel:null,pts};
+  const dir=last>0?1:-1;let streak=0;
+  for(let i=amts.length-1;i>=0;i--){if(Math.sign(amts[i])===dir)streak++;else break}
+  let accel=null,last3=null,prior3=null;
+  if(amts.length>=6){
+    const avg=a=>a.reduce((x,y)=>x+Math.abs(y),0)/a.length;
+    last3=avg(amts.slice(-3));prior3=avg(amts.slice(-6,-3));
+    if(prior3>0){const d=(last3-prior3)/prior3;
+      if(d>=.1)accel="加速";else if(d<=-.1)accel="放緩"}
+  }
+  return{streak,dir,accel,last3,prior3,pts};
+}
+function momentumLabel(m){
+  if(!m||!m.streak)return"";
+  return (m.dir>0?`連買${m.streak}天`:`連賣${m.streak}天`)+
+    (m.accel==="加速"?" ↗加速":m.accel==="放緩"?" ↘放緩":"");
+}
+function momentumBadge(lv,name){
+  if(!moduleOn)return"";
+  const t=momentumLabel(momentumOf(lv,name));
+  return t?`<span class="badge mom">${t}</span>`:"";
+}
+/* 白話判讀句：象限＋連續天數＋加速放緩（＋強買/強賣），附證據數字 */
+function verdictHTML(lv,name,item){
+  if(!moduleOn||!item)return"";
+  const m=momentumOf(lv,name);
+  const st=strengthOf(item.totalAmt,item.turnoverAmt,item.grossAmt);
+  const quad=QUADS[quadOf(item)].name;
+  let s=`${name}目前在「${quad}」`;
+  if(m&&m.streak>1)s+=`，法人已連續${m.dir>0?"買超":"賣超"} ${m.streak} 天`;
+  else if(m&&m.streak===1)s+=`，法人今日轉為${m.dir>0?"買超":"賣超"}`;
+  if(m&&m.accel)s+=`，近3日力道${m.accel==="加速"?"明顯放大":"正在放緩"}`;
+  if(st&&(st.level==="strong-buy"||st.level==="strong-sell"))
+    s+=`，力道屬「${st.label}」等級`;
+  s+="。";
+  const ev=[`漲跌 ${fmtPct(item.pct)}`,`法人 ${fmtFineS(item.totalAmt)}`];
+  if(st)ev.push(`力道比例 ${(st.ratio*100).toFixed(1)}%${st.approx?"（近似）":""}`);
+  if(m&&m.last3!=null&&m.prior3!=null)
+    ev.push(`近3日均額 ${fmtFine(m.last3)}／前3日 ${fmtFine(m.prior3)}`);
+  return`<div class="verdict">${esc(s)}<span class="ev">證據：${esc(ev.join("｜"))}</span></div>`;
+}
 
 const HELP={
- taiex:["加權指數","證交所發行量加權股價指數的收盤值與漲跌幅；漲／跌家數為當日上市櫃普通股與 ETF 中上漲與下跌的檔數。"],
- foreign:["外資現貨買賣超（估算）","三大法人（外資、投信、自營商）當日買賣超股數乘上個股收盤價估算的金額，單位為新台幣。官方公布的是股數，金額為本站估算，與實際成交金額會有出入。外資含外陸資與外資自營商；自營商採官方合計欄，不重複計算自行買賣與避險。"],
- futures:["外資台指期淨未平倉","外資在臺股期貨的多空未平倉口數淨額，負值代表淨空單。日增減為與前一交易日的差。期貨部位常含避險需求，不能單獨解讀為看空。"],
- pc:["選擇權 Put/Call 比","賣權與買權的成交量比率（%），未平倉比為未平倉量比率。數值越高，代表相對越多賣權交易或部位，僅供情緒參考。"],
- margin:["融資餘額","上市融資餘額（金額）與較前一交易日的增減。融資增加代表散戶槓桿部位上升，減少則相反。"],
- coverage:["分類覆蓋","本站自建分類：每檔個股只歸入一個主要子板塊，子板塊加總等於大板塊；題材是另外的重疊標籤，一檔可屬多個題材，題材加總不可與板塊合計比較。分不準的個股先歸在各大板塊的「其他」子類，並在此揭露檔數。"],
- flow:["法人資金流向與分類邏輯","大板塊、子板塊、題材三種層級：每檔個股有一個主要子板塊（隸屬一個大板塊），另可掛多個題材標籤。板塊金額是成分股法人買賣超股數×收盤價估算的加總；「在買／在賣」是成分股中法人買超／賣超的檔數。分類為本站自建整理，非官方產業別。"],
- bubble:["泡泡圖四象限","橫軸是板塊當日漲跌幅，縱軸是法人買賣超金額，泡泡大小是法人進出規模（買賣超絕對值加總）。四象限：右上紅色＝價漲法人買，左上琥珀＝價跌法人買（逆勢承接），右下藍色＝價漲法人賣（漲勢中調節），左下綠色＝價跌法人賣。泡泡顏色跟著所在象限變。軌跡點是該板塊前幾日的位置，滑鼠移上去看當日資料；點泡泡或軌跡點可鎖定整條鏈逐點追蹤。座標預設自動伸縮：未鎖定時依目前顯示板塊在目前日期的漲跌幅與金額即時調整，單一板塊金額很大時軸跟著放大；點泡泡鎖定後，座標改以該板塊整條軌跡鏈（目前軌跡長度內所有歷史點與目前泡泡）的範圍為基準伸縮並留邊距，鏈上所有點都完整落在圖內不貼邊，其他板塊超出範圍會貼邊變淡，取消鎖定回到全圖尺度。也可切固定尺度（近20日範圍）方便跨日對照，固定模式下鎖定仍以固定尺度為準、軌跡點可能貼邊。縱軸為平方根尺度，實際金額看資訊卡。鎖定某點後，前一天與後一天的點會有光暈與日期標籤暗示，方便沿鏈追蹤。鎖定狀態下點鏈上的點優先於附近其他板塊的大泡泡，不會誤跳去別的板塊；要換板塊請點在鏈點範圍外、明確點到其他泡泡。"],
- rank:["排行榜定義","板塊排行依所選期間（1／5／10／20個交易日）法人買賣超估算金額加總排序；期間漲跌幅為逐日漲跌幅複利。個股異常進出依今日法人買賣超估算金額的絕對值排序，金額大不必然代表異常，仍須對照個股平日量能。"],
- sector:["板塊詳情","顯示該板塊今日漲跌、法人買賣超與外資／投信／自營商拆分，下方為成分股清單（依法人買賣超排序）。金額為買賣超股數×收盤價估算。題材成分可與其他題材重疊。"],
- stock:["個股詳情","收盤價、漲跌幅與三大法人買賣超估算金額；下方為近30日股價走勢與逐日法人買賣超股數（官方公布值）。星號可加入自選。"],
- watch:["自選股","自選清單存在這台裝置的瀏覽器（localStorage），不需帳號、不上傳伺服器；換裝置或清除瀏覽資料需重新加入。可批次貼上代號，或從板塊詳情整板塊加入。"],
- source:["資料來源與更新","資料來自臺灣證券交易所、證券櫃檯買賣中心與臺灣期貨交易所的公開盤後資料，平日盤後自動更新。法人金額為股數×收盤價估算；缺漏的來源會標示「待補」，不以 0 填充。本站僅彙整公開資訊，非投資建議。"],
+ taiex:["加權指數","證交所加權股價指數收盤值與漲跌幅；漲／跌家數為上市櫃普通股與 ETF 的上漲、下跌檔數。"],
+ foreign:["外資現貨買賣超（估算）","法人買賣超股數×收盤價估算的金額，官方公布的是股數，金額僅供比較。外資含外陸資與外資自營商；自營商用官方合計欄。"],
+ futures:["外資台指期淨未平倉","外資臺股期貨多空未平倉淨口數，負值為淨空單。期貨常含避險，不能單獨解讀為看空。"],
+ pc:["選擇權 Put/Call 比","賣權對買權的成交量比率，未平倉比為未平倉量比率。越高代表相對越多賣權，僅供情緒參考。"],
+ margin:["融資餘額","上市融資餘額與日增減。融資增加代表散戶槓桿上升，減少則相反。"],
+ coverage:["分類覆蓋","本站自建分類：每檔一個主要子板塊，子板塊加總等於大板塊；題材是重疊標籤，加總不可與板塊比較。分不準者先歸「其他」並揭露檔數。"],
+ levels:["三層分類與選擇板塊","大板塊看大方向，子板塊看細分產業，題材是可重疊的熱門標籤（一檔可屬多個）。「選擇」可勾選要在泡泡圖顯示的項目，按大板塊分組，選擇會記在這台裝置。"],
+ quadMeaning:["四象限含義","價漲法人買：價格上漲且法人買超，資金與價格同向偏多。價跌法人買：價格下跌但法人逆勢承接，可能在低接，也可能還沒跌完。價漲法人賣：價格上漲但法人調節，漲勢中有人獲利了結。價跌法人賣：價格下跌且法人賣超，資金與價格同向偏空。怎麼看移動：泡泡往右是漲幅擴大、往左是跌幅擴大；往上是買超增加、往下是賣超增加。跨象限移動代表資金態度或價格方向正在轉變，連續多日同方向移動比單日位置更值得留意。"],
+ trail:["歷史軌跡","軌跡點是該板塊前幾日的位置，長度可選關／前1日／近3／5／10／20日。點泡泡或軌跡點鎖定整條鏈，可逐點看每天的象限與金額。"],
+ scale:["座標尺度","自動伸縮依目前顯示板塊調整；鎖定後改以該板塊整條軌跡鏈為基準，整條鏈不貼邊。固定尺度用近20日範圍，方便跨日對照。縱軸為平方根尺度。"],
+ lock:["鎖定追蹤","鎖定後點鏈上的點只換選中日期，不會被附近大泡泡攔截；點其他泡泡換鎖定，點圖內空白處解除鎖定。前後一天的點有光暈、日期與箭頭提示，連接選中點的兩段線用漸變色標示。"],
+ list:["動能標籤與力道標","動能標籤：連買／連賣天數，近3日平均金額比前3日差一成以上標加速或放緩。力道＝法人買賣超金額÷成交金額：≥+15% 強買、+5～15% 買、±5% 內中性、−5～−15% 賣、≤−15% 強賣；成交金額缺漏時以進出規模近似並標「·約」。"],
+ sentiment:["情緒指數（自建）","0～100 分，50 為中性。四成分加權：漲跌家數 30%、法人現貨 30%、加權指數漲跌 25%、融資增減 15%。各成分分數與權重都列在卡片上，缺資料的成分標待補並以其餘成分重新加權。"],
+ insights:["盤後洞察","自動從近20日板塊資料抓三件事：連買／連賣最長的板塊、今日金額相對過去平均的異常倍數、以及今日買賣換邊的板塊。點名稱可看板塊詳情。"],
+ rank:["排行榜定義","板塊排行依所選期間法人買賣超估算金額加總，期間漲跌幅為逐日複利。個股異常進出依今日金額絕對值排序，金額大不必然異常，須對照平日量能。"],
+ buyMore:["買多漲少","法人買超至少 3,000 萬、漲幅不超過 1% 的個股，依買超金額占股本市值比排序（買超金額÷已發行股數×收盤價），ETF 排除。股本資料缺漏者標待補、排在後面。"],
+ coTrade:["外資投信同買／同賣","外資與投信同日同方向的個股，依兩者合計金額排序。兩大法人同向通常代表共識較強，但仍須看持續天數。"],
+ sector:["板塊詳情","上方是判讀與近20日每日法人柱狀圖（柱色為當日象限色），下方立刻列成分股，可切全部／買超／賣超。金額為買賣超股數×收盤價估算。"],
+ stock:["個股詳情","收盤、漲跌、法人買賣超與成交張數；走勢圖虛線為月線（20日均價），並提示站上或跌破。外資持股比率來自證交所 MI_QFIIS，統計落後約一日並標日期；上櫃來源未接，顯示待補。"],
+ watch:["自選股","清單存在這台裝置的瀏覽器，不需帳號、不上傳；換裝置或清除瀏覽資料需重新加入。可批次貼上代號。"],
+ settings:["判讀模組","動能標籤、力道標與白話判讀句是同一個模組，可在設定開關，預設開啟、目前不收費。關閉後三者全部消失，其餘功能不受影響。"],
+ source:["資料來源與更新","證交所、櫃買中心與期交所公開盤後資料，平日盤後自動更新。法人金額為股數×收盤價估算；缺漏標「待補」不填 0。僅彙整公開資訊，非投資建議。"],
 };
 const helpBtn=k=>`<button class="helpBtn" aria-label="說明" onclick="showHelp('${k}')">?</button>`;
 window.showHelp=k=>{const h=HELP[k];if(!h)return;
@@ -125,15 +269,40 @@ window.showHelp=k=>{const h=HELP[k];if(!h)return;
 fetch("data.json").then(r=>r.json()).then(d=>{D=d;init()})
  .catch(e=>{$("#meta").textContent="資料載入失敗："+e});
 
+function gotoView(v){view=v;stopPlay();quickOpen=false;init();
+  if(window.scrollTo)window.scrollTo(0,0)}
+function renderChrome(){
+  const cur=QUICK.find(q=>q[0]===view);
+  const label=cur?cur[1]:(VIEWS.find(v=>v[0]===view)||[])[1]||"今日總覽";
+  const qb=$("#quickBtn");
+  if(qb){qb.textContent=label+" ▾";qb.setAttribute&&qb.setAttribute("aria-expanded",String(quickOpen));
+    qb.onclick=e=>{if(e&&e.stopPropagation)e.stopPropagation();
+      quickOpen=!quickOpen;renderChrome()}}
+  const qm=$("#quickMenu");
+  if(qm){qm.className=quickOpen?"open":"";qm.style.display=quickOpen?"block":"none";
+    qm.innerHTML=QUICK.map(([v,n,d])=>
+      `<button data-goto="${v}" class="${v===view?"on":""}">${v===view?"✓ ":""}${n}`+
+      `<span class="qdesc">${d}</span></button>`).join("");
+    document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>gotoView(b.dataset.goto))}
+  $("#nav").innerHTML=VIEWS.map(([v,n])=>
+    `<button data-v="${v}" class="${v===view?"on":""}">${n}</button>`).join("");
+  document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>gotoView(b.dataset.v));
+}
+document.addEventListener("click",e=>{
+  if(!quickOpen)return;
+  const bar=$("#quickBar");
+  if(bar&&e.target&&bar.contains&&bar.contains(e.target))return;
+  quickOpen=false;renderChrome();
+});
 function init(){
+  applyColorMode();
   const m=D.meta;
   $("#meta").innerHTML=`資料日期 ${esc(m.latestDate)}｜歷史 ${m.tradingDays} 個交易日`+
     (m.incomplete&&m.incomplete.length?`｜待補 ${m.incomplete.length} 項`:"")+
     `<br>來源：${esc(m.source)}<br>${esc(m.note)}`;
-  $("#nav").innerHTML=VIEWS.map(([v,n])=>
-    `<button data-v="${v}" class="${v===view?"on":""}">${n}</button>`).join("");
-  document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;stopPlay();init()});
-  ({overview:renderOverview,bubble:renderBubble,rank:renderRank,watch:renderWatch,search:renderSearch}[view])();
+  renderChrome();
+  ({overview:renderOverview,bubble:renderBubble,rank:renderRank,watch:renderWatch,
+    search:renderSearch,settings:renderSettings}[view])();
 }
 function segHTML(items,cur,attr){
   return `<div class="seg">`+items.map(([v,n])=>
@@ -144,8 +313,9 @@ function lastFrame(lv){const f=D.frames[lv];return f[f.length-1]}
 function aggPeriod(lv,n){
   const frames=D.frames[lv].slice(-n), map=new Map();
   for(const fr of frames)for(const it of fr.items){
-    const a=map.get(it.sector)||{...it,totalAmt:0,foreignAmt:0,trustAmt:0,dealerAmt:0,grossAmt:0,_pct:1};
+    const a=map.get(it.sector)||{...it,totalAmt:0,foreignAmt:0,trustAmt:0,dealerAmt:0,grossAmt:0,turnoverAmt:null,_pct:1};
     for(const k of["totalAmt","foreignAmt","trustAmt","dealerAmt","grossAmt"])a[k]+=(it[k]||0);
+    if(it.turnoverAmt!=null)a.turnoverAmt=(a.turnoverAmt||0)+it.turnoverAmt;
     a._pct*=1+(it.pct||0)/100; a.members=it.members;a.parent=it.parent;
     a.buying=it.buying;a.selling=it.selling;map.set(it.sector,a);
   }
@@ -156,16 +326,84 @@ function aggTable(rows,lv){
   const max=Math.max(...rows.map(r=>Math.abs(r.totalAmt||0)),1);
   return `<table><tr><th>名稱</th><th>漲跌%</th><th>法人買賣超</th><th>在買/在賣</th></tr>`+
    rows.map(r=>`<tr class="clickable" onclick="openSector('${esc(r.sector)}','${lv}')">
-    <td>${esc(r.sector)}<div class="small">${esc(r.parent||"")}・${r.members}檔</div>
+    <td>${esc(r.sector)}${momentumBadge(lv,r.sector)}${strengthBadge(r.totalAmt,r.turnoverAmt,r.grossAmt)}<div class="small">${esc(r.parent||"")}・${r.members}檔</div>
     <div class="bar"><i style="width:${Math.abs(r.totalAmt||0)/max*100}%;background:${(r.totalAmt||0)>=0?"var(--up)":"var(--down)"}"></i></div></td>
     <td class="${cls(r.pct)}">${fmtPct(r.pct)}</td>
     <td class="${cls(r.totalAmt)}">${fmtYi(r.totalAmt)}</td>
     <td>${r.buying}/${r.selling}</td></tr>`).join("")+"</table>";
 }
+const clamp100=v=>Math.max(0,Math.min(100,v));
+function sentiment(){
+  const m=D.market,comps=[];
+  const up=m.upCount,down=m.downCount;
+  comps.push({name:"漲跌家數",weight:30,
+    raw:(up!=null&&down!=null)?`漲 ${up}／跌 ${down}`:null,
+    score:(up+down)>0?clamp100(up/(up+down)*100):null});
+  const insti=(m.foreignAmount||0)+(m.trustAmount||0)+(m.dealerAmount||0);
+  let turnover=m.turnoverAmount>0?m.turnoverAmount:null,approx=false;
+  if(!turnover){const s=D.stocks.reduce((a,x)=>a+(x.turnoverAmt||0),0);
+    if(s>0)turnover=s}
+  if(!turnover){const s=D.stocks.reduce((a,x)=>a+(stockApprox(x)||0),0);
+    if(s>0){turnover=s;approx=true}}
+  comps.push({name:"法人現貨",weight:30,
+    raw:turnover?`淨額 ${fmtFineS(insti)}／成交 ${fmtFine(turnover)}${approx?"（約）":""}`:null,
+    score:turnover?clamp100(50+insti/turnover*1000):null});
+  comps.push({name:"加權指數",weight:25,
+    raw:m.taiexPct!=null?fmtPct(m.taiexPct):null,
+    score:m.taiexPct!=null?clamp100(50+m.taiexPct*15):null});
+  const mg=(m.marginBalance>0&&m.marginChange!=null)?m.marginChange/m.marginBalance:null;
+  comps.push({name:"融資增減",weight:15,
+    raw:mg!=null?`${fmtFineS(m.marginChange)}（${(mg*100).toFixed(2)}%）`:null,
+    score:mg!=null?clamp100(50+mg*2000):null});
+  const avail=comps.filter(c=>c.score!=null);
+  const wsum=avail.reduce((a,c)=>a+c.weight,0);
+  const score=wsum?avail.reduce((a,c)=>a+c.score*c.weight,0)/wsum:null;
+  return{score,comps};
+}
+function insightsHTML(){
+  const lv="sector",frames=D.frames[lv];
+  if(!frames||frames.length<2)return"";
+  const date=frames[frames.length-1].date;
+  const names=frames[frames.length-1].items.map(i=>i.sector);
+  let bestBuy=null,bestSell=null,anomaly=null,flip=null;
+  for(const name of names){
+    const m=momentumOf(lv,name),pts=seriesItems(lv,name);
+    if(m&&m.streak){const rec={name,streak:m.streak};
+      if(m.dir>0&&(!bestBuy||m.streak>bestBuy.streak))bestBuy=rec;
+      if(m.dir<0&&(!bestSell||m.streak>bestSell.streak))bestSell=rec}
+    if(pts.length>=6){
+      const today=Math.abs(pts[pts.length-1].item.totalAmt||0);
+      const prior=pts.slice(0,-1).map(p=>Math.abs(p.item.totalAmt||0));
+      const avg=prior.reduce((a,b)=>a+b,0)/prior.length;
+      if(avg>0&&today>0){const mult=today/avg;
+        if(!anomaly||mult>anomaly.mult)anomaly={name,mult,today}}
+      const t=pts[pts.length-1].item.totalAmt||0,y=pts[pts.length-2].item.totalAmt||0;
+      if(t&&y&&Math.sign(t)!==Math.sign(y)&&(!flip||Math.abs(t)>Math.abs(flip.amt)))
+        flip={name,amt:t,prev:y};
+    }
+  }
+  const link=n=>`<a href="#" style="color:var(--accent)" onclick="openSector('${esc(n)}','sector');return false">${esc(n)}</a>`;
+  const rows=[
+   `連買／連賣最長：${bestBuy?`${link(bestBuy.name)} 連買 ${bestBuy.streak} 天`:"無連買"}；${bestSell?`${link(bestSell.name)} 連賣 ${bestSell.streak} 天`:"無連賣"}`,
+   anomaly?`異常倍數：${link(anomaly.name)} 今日法人進出 ${fmtFine(anomaly.today)}，約為過去平均的 ${anomaly.mult.toFixed(1)} 倍`:"異常倍數：資料不足",
+   flip?`買賣換邊：${link(flip.name)} 由${flip.prev>0?"買超":"賣超"}轉為${flip.amt>0?"買超":"賣超"}（${fmtFineS(flip.amt)}）`:"買賣換邊：今日無板塊換邊",
+  ];
+  return`<h2>盤後洞察${helpBtn("insights")}</h2><div class="card">
+   <div class="small">資料日期 ${esc(date)}</div>
+   ${rows.map(r=>`<div class="compRow"><span>${r}</span></div>`).join("")}</div>`;
+}
 function renderOverview(){
   const m=D.market, rows=aggPeriod(level,period);
   const top=rows.slice(0,3), bottom=rows.slice(-3).reverse();
+  const sent=sentiment();
   $("#app").innerHTML=`
+   <div class="card"><div class="label">情緒指數（自建 0–100）${helpBtn("sentiment")}</div>
+    <div class="sentScore">${sent.score==null?"待補":Math.round(sent.score)}</div>
+    <div class="sub">50 為中性；成分與權重如下，缺資料標待補並以其餘成分重新加權。</div>
+    ${sent.comps.map(c=>`<div class="compRow"><span>${c.name}（權重 ${c.weight}%）</span>
+      <span>${c.raw??"待補"}｜${c.score==null?"待補":Math.round(c.score)+" 分"}</span></div>`).join("")}
+   </div>
+   ${insightsHTML()}
    <div class="cards">
     <div class="card"><div class="label">加權指數${helpBtn("taiex")}</div><div class="value">${m.taiexClose?.toLocaleString()??"待補"}</div>
       <div class="sub ${cls(m.taiexPct)}">${fmtPct(m.taiexPct)}｜漲 ${m.upCount} 跌 ${m.downCount}</div></div>
@@ -180,9 +418,10 @@ function renderOverview(){
     <div class="card"><div class="label">分類覆蓋${helpBtn("coverage")}</div><div class="value">${D.coverage.classified}/${D.coverage.total}</div>
       <div class="sub">${D.coverage.subSectorCount} 子板塊｜${D.coverage.themeCount} 題材｜其他 ${D.coverage.otherCount} 檔</div></div>
    </div>
+   <h2>今日資金流向${helpBtn("levels")}</h2>
    ${segHTML(LEVELS,level,"lv")}${segHTML([[1,"今日"],[5,"近5日"]],period,"pd")}
    ${level==="theme"?'<p class="note">題材標籤可重疊，一檔可屬多個題材，加總不可與板塊合計比較。</p>':""}
-   <h2>法人買最多${helpBtn("flow")}</h2>${aggTable(top,level)}
+   <h2>法人買最多</h2>${aggTable(top,level)}
    <h2>法人賣最多</h2>${aggTable(bottom,level)}
    <p class="note">法人買賣超金額為買賣超股數×收盤價之估算。本站僅彙整公開市場資訊，非證券投資顧問，不構成投資建議；投資人應自行判斷並自負盈虧。${helpBtn("source")}</p>`;
   bindSeg("lv",v=>{level=v;init()});bindSeg("pd",v=>{period=+v;init()});
@@ -213,25 +452,26 @@ function renderBubble(){
   const quadBtns=Object.entries(QUADS).map(([k,q])=>
     `<button data-quad="${k}" class="${quadFilter===k?"on":""}"><span class="dot" style="background:${q.color}"></span>${q.name}</button>`).join("");
   const rows=[...frames[frameIdx].items].sort((a,b)=>(b.totalAmt||0)-(a.totalAmt||0));
-  $("#app").innerHTML=`<h2>板塊四象限${helpBtn("bubble")}</h2>
-   ${segHTML(LEVELS,level,"lv")}
+  $("#app").innerHTML=`<h2>板塊四象限</h2>
+   <div class="seg">${LEVELS.map(([v,n])=>
+     `<button data-lv="${v}" class="${v===level?"on":""}">${n}</button>`).join("")}
+   <button id="pickBtn">選擇${LEVELS.find(l=>l[0]===level)[1]}${sel?`（已選 ${sel.length} 個）`:"（全部）"}</button>${helpBtn("levels")}
+   ${sel?'<button id="selAll">顯示全部</button>':""}</div>
    ${level==="theme"?'<p class="note">題材可重疊，加總不可與板塊合計比較。</p>':""}
-   <div class="seg">${quadBtns}${quadFilter?'<button data-quad="">全部象限</button>':""}</div>
-   <div class="seg"><button id="pickBtn">選擇${LEVELS.find(l=>l[0]===level)[1]}${sel?`（已選 ${sel.length} 個）`:"（全部）"}</button>
-   ${sel?'<button id="selAll">顯示全部</button>':""}
-   <span class="small">歷史軌跡</span>${TRAILS.map(([v,n])=>
-     `<button data-trail="${v}" class="${trailLen===v?"on":""}">${n}</button>`).join("")}</div>
+   <div class="seg">${quadBtns}${quadFilter?'<button data-quad="">全部象限</button>':""}${helpBtn("quadMeaning")}</div>
+   <div class="seg"><span class="small">歷史軌跡</span>${TRAILS.map(([v,n])=>
+     `<button data-trail="${v}" class="${trailLen===v?"on":""}">${n}</button>`).join("")}${helpBtn("trail")}</div>
    <div class="seg"><span class="small">座標尺度</span>
    <button data-scale="auto" class="${scaleMode==="auto"?"on":""}">自動伸縮</button>
-   <button data-scale="fixed" class="${scaleMode==="fixed"?"on":""}">固定尺度</button>
+   <button data-scale="fixed" class="${scaleMode==="fixed"?"on":""}">固定尺度</button>${helpBtn("scale")}
    <span class="small" id="scaleInfo"></span></div>
    <div id="bubbleWrap"><canvas id="cv" width="900" height="640"></canvas><div id="tip"></div></div>
-   <p class="small">橫軸：漲跌幅%｜縱軸：法人買賣超（億）｜泡泡大小：法人進出規模。滑鼠移到軌跡點看當日資料；點泡泡或軌跡點鎖定整條鏈，鎖定後點鏈上點不會被附近大泡泡攔截。</p>
+   <p class="small">橫軸：漲跌幅%｜縱軸：法人買賣超（億）｜泡泡大小：法人進出規模。滑鼠移到軌跡點看當日資料；點泡泡或軌跡點鎖定整條鏈，鎖定後點鏈上點不會被附近大泡泡攔截，點空白處解除鎖定。${helpBtn("lock")}</p>
    <div id="lockPanel" style="display:${lock?"block":"none"}"></div>
    <div class="seg"><button id="play">${playing?"暫停":"▶ 回放近20日"}</button>
    <span class="small" id="fdate">${frames[frameIdx].date}（${frameIdx+1}/${frames.length}）</span></div>
    <input type="range" id="slider" min="0" max="${frames.length-1}" value="${frameIdx}">
-   <h2>當日清單${helpBtn("flow")}</h2>${aggTable(rows,level)}`;
+   <h2>當日清單${helpBtn("list")}</h2>${aggTable(rows,level)}`;
   bindSeg("lv",v=>{level=v;frameIdx=-1;lock=null;hoverName=null;stopPlay();init()});
   bindSeg("quad",v=>{quadFilter=v||null;renderBubble()});
   bindSeg("trail",v=>{trailLen=+v;renderBubble()});
@@ -293,7 +533,9 @@ function startPlay(){frameIdx=0;anim=null;playing=setInterval(()=>{const f=D.fra
   const s=$("#slider");if(s){s.value=frameIdx;drawBubble();renderLockPanel();
   $("#fdate").textContent=`${f[frameIdx].date}（${frameIdx+1}/${f.length}）`}},1000)}
 function stopPlay(){if(playing){clearInterval(playing);playing=null}}
-let bubblePts=[],trailPts=[],lockHintDates=new Set();
+let bubblePts=[],trailPts=[],lockHintDates=new Set(),lastDrawSegs=[];
+window.__bubbleState=()=>({view,level,frameIdx,lock,moduleOn,colorMode,
+  bubblePts,trailPts,lastDrawSegs});
 function hexRgb(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
 function mixColor(a,b,t){const A=hexRgb(a),B=hexRgb(b);
   return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(",")})`}
@@ -392,7 +634,7 @@ function drawBubble(){
   ctx.textAlign="right";ctx.fillText(`+${xmax.toFixed(1)}%`,W-10,Y(0)+24);
   const highlight=lock?lock.name:hoverName;
   const gmax=Math.max(...frames.flatMap(f=>f.items.map(i=>i.grossAmt||0)),1);
-  bubblePts=[];trailPts=[];lockHintDates=new Set();
+  bubblePts=[];trailPts=[];lockHintDates=new Set();lastDrawSegs=[];
   // 軌跡（先畫，非高亮者先、高亮者後）
   const ordered=[...items].sort((a,b)=>(a.sector===highlight)-(b.sector===highlight));
   for(const it of ordered){
@@ -416,8 +658,21 @@ function drawBubble(){
       const age=coords.length-i; // 越舊越淡
       ctx.beginPath();ctx.moveTo(coords[i-1].x,coords[i-1].y);
       ctx.lineTo(coords[i].x,coords[i].y);
-      ctx.strokeStyle=rgba(QUADS[quadOf(coords[i].p.item)].color,
-        dim?.06:adjSeg(i)?1:isHi?.95:Math.max(.18,.75-age*.12));
+      if(adjSeg(i)&&!dim){
+        // 只有選中點前後兩段漸變：相鄰點象限色（淡）漸變到選中點象限色（最濃）
+        const selCol=QUADS[quadOf(coords[selIdx].p.item)].color;
+        const nbIdx=i===selIdx?i-1:i;
+        const nbCol=QUADS[quadOf(coords[nbIdx].p.item)].color;
+        const grad=ctx.createLinearGradient(coords[i-1].x,coords[i-1].y,coords[i].x,coords[i].y);
+        if(i===selIdx){grad.addColorStop(0,rgba(nbCol,.45));grad.addColorStop(1,rgba(selCol,1))}
+        else{grad.addColorStop(0,rgba(selCol,1));grad.addColorStop(1,rgba(nbCol,.45))}
+        ctx.strokeStyle=grad;
+        lastDrawSegs.push({name:it.sector,seg:i,gradient:true,selIdx});
+      }else{
+        ctx.strokeStyle=rgba(QUADS[quadOf(coords[i].p.item)].color,
+          dim?.06:isHi?.95:Math.max(.18,.75-age*.12));
+        lastDrawSegs.push({name:it.sector,seg:i,gradient:false,selIdx});
+      }
       ctx.lineWidth=adjSeg(i)?6:isHi?3.5:2;ctx.stroke();
       if(adjSeg(i)){ // 方向箭頭（指向較新的那天）
         const a=coords[i-1],b=coords[i],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
@@ -487,6 +742,8 @@ function drawBubble(){
     if(labelNames.has(it.sector)||isHi){
       ctx.fillStyle="#fff";ctx.font="19px sans-serif";ctx.textAlign="center";
       ctx.fillText(it.sector,x,y+6);
+      if(moduleOn&&r>=30){const ml=momentumLabel(momentumOf(level,it.sector));
+        if(ml){ctx.font="14px sans-serif";ctx.fillText(ml,x,y+24)}}
     }
     ctx.globalAlpha=1;
     bubblePts.push({x,y,r,name:it.sector,date:frames[frameIdx].date,idx:frameIdx,item:it,
@@ -551,9 +808,22 @@ function bindCanvas(){
   };
   cv.onmouseleave=()=>{tip.style.display="none";
     if(!lock&&hoverName){hoverName=null;drawBubble()}};
+  let downAt=null,dragged=false;
+  cv.onpointerdown=e=>{downAt={x:e.clientX,y:e.clientY};dragged=false};
+  cv.onpointermove=e=>{if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>8)
+    dragged=true};
+  cv.onpointerup=e=>{if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>8)
+    dragged=true};
   cv.onclick=e=>{
+    // 拖曳／捲動後放開不算點擊，避免誤觸取消鎖定（回放滑桿不在畫布上，不受影響）
+    if(dragged||(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>8)){
+      dragged=false;downAt=null;return}
+    downAt=null;
     const p=pos(e),hit=pickHit(p);
-    if(!hit)return; // 點空白不解除鎖定
+    if(!hit){ // 真正空白處：解除鎖定，回到依顯示板塊的自動尺度
+      if(lock){lock=null;hoverName=null;tip.style.display="none";
+        drawBubble();renderLockPanel()}
+      return}
     lock={level,name:hit.name,date:hit.date};
     hoverName=null;tip.style.display="none";
     drawBubble();renderLockPanel();
@@ -568,9 +838,10 @@ function renderLockPanel(){
   lock.date=sel.date;
   const i=pts.indexOf(sel);
   panel.style.display="block";
-  panel.innerHTML=`<div><b>已鎖定 ${esc(lock.name)} 整條軌跡</b>
+  panel.innerHTML=`<div><b>已鎖定 ${esc(lock.name)} 整條軌跡</b>${momentumBadge(level,lock.name)}${strengthBadge(sel.item.totalAmt,sel.item.turnoverAmt,sel.item.grossAmt)}
     <span class="small">共 ${pts.length} 個點｜${scaleMode==="fixed"?"固定尺度模式，鎖定時仍以固定尺度為準":`目前座標以 ${esc(lock.name)} 軌跡鏈為尺度基準`}</span>
     <button class="chip" style="float:right" onclick="unlockChain()">取消鎖定</button></div>
+   ${verdictHTML(level,lock.name,sel.item)}
    <div style="margin:8px 0">${pointInfoHTML(lock.name,sel.date,sel.idx,sel.item)}</div>
    <div class="seg">
     <button ${i<=0?"disabled":""} onclick="stepLock(-1)">← 前一點</button>
@@ -587,7 +858,8 @@ window.stepLock=d=>{if(!lock)return;const pts=chainPoints(lock.name);
   if(n){lock.date=n.date;drawBubble();renderLockPanel()}};
 document.addEventListener("keydown",e=>{
   if(e.key!=="Escape")return;
-  if($("#drawer").classList.contains("open"))closeDrawer();
+  if(quickOpen){quickOpen=false;renderChrome()}
+  else if($("#drawer").classList.contains("open"))closeDrawer();
   else if(lock)unlockChain();
 });
 
@@ -595,13 +867,43 @@ function renderRank(){
   const rows=aggPeriod(level,period);
   const stocks=[...D.stocks].filter(s=>s.totalAmt!=null)
     .sort((a,b)=>Math.abs(b.totalAmt)-Math.abs(a.totalAmt)).slice(0,20);
-  $("#app").innerHTML=`${segHTML(LEVELS,level,"lv")}${segHTML([[1,"1日"],[5,"5日"],[10,"10日"],[20,"20日"]],period,"pd")}
+  const buyMore=D.stocks.filter(s=>!isETFStock(s)&&(s.totalAmt||0)>=3e7&&s.pct!=null&&s.pct<=1)
+    .map(s=>({s,ratio:(s.sharesOutstanding>0&&s.close>0)?
+      s.totalAmt/(s.sharesOutstanding*s.close):null}))
+    .sort((a,b)=>(b.ratio??-Infinity)-(a.ratio??-Infinity)).slice(0,20);
+  const coBuy=D.stocks.filter(s=>(s.foreignAmt||0)>0&&(s.trustAmt||0)>0)
+    .sort((a,b)=>(b.foreignAmt+b.trustAmt)-(a.foreignAmt+a.trustAmt)).slice(0,20);
+  const coSell=D.stocks.filter(s=>(s.foreignAmt||0)<0&&(s.trustAmt||0)<0)
+    .sort((a,b)=>(a.foreignAmt+a.trustAmt)-(b.foreignAmt+b.trustAmt)).slice(0,20);
+  const coRows=list=>list.map(s=>`<tr class="clickable" onclick="openStock('${s.code}')">
+     <td>${esc(s.name)} <span class="small">${s.code}・${esc(s.subSector)}</span>${stockStrength(s)}</td>
+     <td class="${cls(s.pct)}">${fmtPct(s.pct)}</td>
+     <td class="${cls(s.foreignAmt)}">${fmtFineS(s.foreignAmt)}</td>
+     <td class="${cls(s.trustAmt)}">${fmtFineS(s.trustAmt)}</td>
+     <td class="${cls(s.totalAmt)}">${fmtFineS(s.totalAmt)}</td></tr>`).join("");
+  $("#app").innerHTML=`<h2>資金排行${helpBtn("levels")}</h2>
+   ${segHTML(LEVELS,level,"lv")}${segHTML([[1,"1日"],[5,"5日"],[10,"10日"],[20,"20日"]],period,"pd")}
    ${level==="theme"?'<p class="note">題材可重疊，加總不可與板塊合計比較。</p>':""}
-   <h2>${period}日資金排行${helpBtn("rank")}</h2>${aggTable(rows,level)}
+   <h2>${period}日板塊排行${helpBtn("rank")}</h2>${aggTable(rows,level)}
+   <h2>買多漲少（今日）${helpBtn("buyMore")}</h2>
+   <p class="small">法人買超 ≥3,000萬、漲幅 ≤1%，依買超占股本市值比排序，ETF 排除；股本缺漏標待補。</p>
+   ${buyMore.length?`<table><tr><th>個股</th><th>漲跌%</th><th>法人買超</th><th>占股本比</th></tr>
+   ${buyMore.map(({s,ratio})=>`<tr class="clickable" onclick="openStock('${s.code}')">
+     <td>${esc(s.name)} <span class="small">${s.code}・${esc(s.subSector)}</span>${stockStrength(s)}</td>
+     <td class="${cls(s.pct)}">${fmtPct(s.pct)}</td>
+     <td class="${cls(s.totalAmt)}">${fmtFineS(s.totalAmt)}</td>
+     <td>${ratio==null?"待補":(ratio*100).toFixed(3)+"%"}</td></tr>`).join("")}</table>`
+   :'<p class="note">今日無符合條件個股。</p>'}
+   <h2>外資投信同買（今日）${helpBtn("coTrade")}</h2>
+   ${coBuy.length?`<table><tr><th>個股</th><th>漲跌%</th><th>外資</th><th>投信</th><th>法人合計</th></tr>${coRows(coBuy)}</table>`
+   :'<p class="note">今日無同買個股。</p>'}
+   <h2>外資投信同賣（今日）</h2>
+   ${coSell.length?`<table><tr><th>個股</th><th>漲跌%</th><th>外資</th><th>投信</th><th>法人合計</th></tr>${coRows(coSell)}</table>`
+   :'<p class="note">今日無同賣個股。</p>'}
    <h2>個股異常進出（今日金額絕對值）${helpBtn("rank")}</h2>
    <table><tr><th>個股</th><th>漲跌%</th><th>法人買賣超</th></tr>
    ${stocks.map(s=>`<tr class="clickable" onclick="openStock('${s.code}')">
-     <td>${esc(s.name)} <span class="small">${s.code}・${esc(s.subSector)}</span></td>
+     <td>${esc(s.name)} <span class="small">${s.code}・${esc(s.subSector)}</span>${stockStrength(s)}</td>
      <td class="${cls(s.pct)}">${fmtPct(s.pct)}</td>
      <td class="${cls(s.totalAmt)}">${fmtYi(s.totalAmt)}</td></tr>`).join("")}</table>`;
   bindSeg("lv",v=>{level=v;init()});bindSeg("pd",v=>{period=+v;init()});
@@ -610,28 +912,66 @@ function stockRow(s){
   const w=watch(),on=w.includes(s.code);
   return `<tr><td><button class="star ${on?"on":""}" onclick="toggleWatch('${s.code}')">★</button>
    <a href="#" onclick="openStock('${s.code}');return false" style="color:inherit">${esc(s.name)}</a>
-   <span class="small">${s.code}</span></td>
+   <span class="small">${s.code}</span>${stockStrength(s)}</td>
    <td>${s.close??"待補"}</td><td class="${cls(s.pct)}">${fmtPct(s.pct)}</td>
    <td class="${cls(s.totalAmt)}">${fmtYi(s.totalAmt)}</td></tr>`;
 }
 window.toggleWatch=code=>{let w=watch();w=w.includes(code)?w.filter(c=>c!==code):[...w,code];
   setWatch(w);init();if($("#drawer").classList.contains("open"))openStock(code)};
-window.openSector=(name,lv)=>{
-  const members=D.stocks.filter(s=>lv==="theme"?(s.themes||[]).includes(name)
+function dayBarsHTML(lv,name){
+  const pts=seriesItems(lv,name).slice(-20);
+  if(!pts.length)return"";
+  const max=Math.max(...pts.map(p=>Math.abs(p.item.totalAmt||0)),1);
+  const m=momentumOf(lv,name);
+  const streakTxt=m&&m.streak?`資金連續${m.dir>0?"流入":"流出"} ${m.streak} 天`:"今日法人金額為零或資料不足";
+  const bars=pts.map(p=>{
+    const v=p.item.totalAmt||0,h=Math.max(2,Math.sqrt(Math.abs(v)/max)*48);
+    const col=QUADS[quadOf(p.item)].color;
+    return`<div class="col" title="${p.date} ${QUADS[quadOf(p.item)].name} 法人 ${fmtFineS(v)} 漲跌 ${fmtPct(p.item.pct)}">`+
+     `<i class="${v>=0?"pos":"neg"}" style="height:${h}%;background:${col}"></i></div>`}).join("");
+  return`<h3 style="margin:14px 0 0;font-size:14px">近${pts.length}日每日法人買賣超</h3>
+   <div class="small">${streakTxt}｜柱色為當日象限色，柱高為平方根尺度</div>
+   <div class="daybars">${bars}</div>
+   <div class="small" style="display:flex;justify-content:space-between"><span>${pts[0].date}</span><span>${pts[pts.length-1].date}</span></div>`;
+}
+function renderSectorDrawer(){
+  if(!curSector)return;
+  const{name,lv}=curSector;
+  const all=D.stocks.filter(s=>lv==="theme"?(s.themes||[]).includes(name)
     :lv==="sub"?s.subSector===name:s.sector===name)
     .sort((a,b)=>(b.totalAmt||0)-(a.totalAmt||0));
+  const members=all.filter(s=>memberFilter==="all"||
+    (memberFilter==="buy"?(s.totalAmt||0)>0:(s.totalAmt||0)<0));
   const agg=aggPeriod(lv,1).find(a=>a.sector===name)||{};
+  const maxAbs=Math.max(...all.map(s=>Math.abs(s.totalAmt||0)),1);
+  const row=s=>{
+    const v=s.totalAmt||0,w=Math.abs(v)/maxAbs*50;
+    const bar=`<div class="zbar"><i style="${v>=0?`left:50%`:`right:50%`};width:${w}%;background:${v>=0?"var(--up)":"var(--down)"}"></i></div>`;
+    return`<tr class="clickable" onclick="openStock('${s.code}')">
+     <td>${esc(s.name)} <span class="small">${s.code}</span>${stockStrength(s)}${bar}
+     <div class="small">外 ${fmtFineS(s.foreignAmt)}／投 ${fmtFineS(s.trustAmt)}／自 ${fmtFineS(s.dealerAmt)}</div></td>
+     <td>${s.close??"待補"}</td><td class="${cls(s.pct)}">${fmtPct(s.pct)}</td>
+     <td class="${cls(s.totalAmt)}">${fmtFineS(s.totalAmt)}</td></tr>`};
   showDrawer(`<button class="close" onclick="closeDrawer()">關閉</button>
-   <h2>${esc(name)}${helpBtn("sector")}</h2><p class="small">${esc(agg.parent||"")}・${agg.members??members.length} 檔
+   <h2>${esc(name)}${momentumBadge(lv,name)}${strengthBadge(agg.totalAmt,agg.turnoverAmt,agg.grossAmt)}${helpBtn("sector")}</h2>
+   ${verdictHTML(lv,name,agg.totalAmt!=null?agg:null)}
+   <p class="small">${esc(agg.parent||"")}・${agg.members??all.length} 檔
    ${lv==="theme"?"・題材可重疊":""}</p>
    <p>今日 <span class="${cls(agg.pct)}">${fmtPct(agg.pct)}</span>｜法人
    <span class="${cls(agg.totalAmt)}">${fmtYi(agg.totalAmt)}</span>
    （外資 ${fmtYi(agg.foreignAmt)}／投信 ${fmtYi(agg.trustAmt)}／自營 ${fmtYi(agg.dealerAmt)}）</p>
+   ${dayBarsHTML(lv,name)}
    <button class="chip" onclick="addAllWatch('${esc(name)}','${lv}')">整${lv==="theme"?"題材":"板塊"}加入自選</button>
-   ${members.length?`<table><tr><th>個股</th><th>收盤</th><th>漲跌%</th><th>法人</th></tr>
-     ${members.map(stockRow).join("")}</table>`
-     :'<p class="note">目前資料未含此類成分股。</p>'}`);
-};
+   <h3 style="margin:14px 0 0;font-size:14px">成分股買賣超（${members.length}／${all.length} 檔）</h3>
+   <div class="seg">${[["all","全部"],["buy","買超"],["sell","賣超"]].map(([v,n])=>
+     `<button data-mfilter="${v}" class="${memberFilter===v?"on":""}">${n}</button>`).join("")}
+     <span class="small">依法人金額排序，買超在前；金額為股數×收盤價估算</span></div>
+   ${members.length?`<table><tr><th>個股（外／投／自拆分）</th><th>收盤</th><th>漲跌%</th><th>法人合計</th></tr>
+     ${members.map(row).join("")}</table>`
+     :'<p class="note">此篩選下無成分股，或目前資料未含此類成分股。</p>'}`);
+  bindSeg("mfilter",v=>{memberFilter=v;renderSectorDrawer()});
+}
+window.openSector=(name,lv)=>{curSector={name,lv};memberFilter="all";renderSectorDrawer()};
 window.addAllWatch=(name,lv)=>{
   const codes=D.stocks.filter(s=>lv==="theme"?(s.themes||[]).includes(name)
     :lv==="sub"?s.subSector===name:s.sector===name).map(s=>s.code);
@@ -640,30 +980,52 @@ window.openStock=code=>{
   const s=D.stocks.find(x=>x.code===code);if(!s)return;
   const series=(D.stockSeries||{})[code]||[];
   const w=watch(),on=w.includes(code);
+  const closes=series.filter(p=>p.close!=null);
+  const ma20=closes.length>=20?closes.slice(-20).reduce((a,p)=>a+p.close,0)/20:null;
+  const maTxt=ma20==null?`月線（20日均）待補（目前 ${closes.length} 日資料）`
+    :`月線（20日均）${ma20.toFixed(2)}，收盤${s.close>=ma20?"站上":"跌破"}月線`+
+     (s.close?`（${s.close>=ma20?"+":""}${((s.close/ma20-1)*100).toFixed(2)}%）`:"");
+  const lots=s.volume!=null?Math.round(s.volume/1000).toLocaleString()+" 張":"待補";
+  const fh=s.foreignHoldingRatio!=null
+    ?`${Number(s.foreignHoldingRatio).toFixed(2)}%（統計日期 ${esc(s.foreignHoldingDate||"待補")}，落後約一日）`
+    :(s.market==="TPEx"?"待補（上櫃來源未接）":"待補");
   showDrawer(`<button class="close" onclick="closeDrawer()">關閉</button>
-   <h2>${esc(s.name)} <span class="small">${s.code}・${esc(s.market)}</span>${helpBtn("stock")}
+   <h2>${esc(s.name)} <span class="small">${s.code}・${esc(s.market)}</span>${stockStrength(s)}${helpBtn("stock")}
    <button class="star ${on?"on":""}" onclick="toggleWatch('${code}')">★</button></h2>
    <p class="small">${esc(s.sector)} › ${esc(s.subSector)}
    ${(s.themes||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</p>
    <p>收盤 ${s.close??"待補"}｜<span class="${cls(s.pct)}">${fmtPct(s.pct)}</span>｜法人
-   <span class="${cls(s.totalAmt)}">${fmtYi(s.totalAmt)}</span><br>
-   <span class="small">外資 ${fmtYi(s.foreignAmt)}／投信 ${fmtYi(s.trustAmt)}／自營 ${fmtYi(s.dealerAmt)}（金額為股數×收盤價估算）</span></p>
+   <span class="${cls(s.totalAmt)}">${fmtFineS(s.totalAmt)}</span><br>
+   <span class="small">外資 ${fmtFineS(s.foreignAmt)}／投信 ${fmtFineS(s.trustAmt)}／自營 ${fmtFineS(s.dealerAmt)}（金額為股數×收盤價估算）</span><br>
+   成交 ${lots}${s.turnoverAmt!=null?`｜成交金額 ${fmtFine(s.turnoverAmt)}`:""}<br>
+   ${esc(maTxt)}<br>
+   外資持股比率 ${fh}
+   ${s.sharesOutstanding!=null?`<br>已發行股數 ${Number(s.sharesOutstanding).toLocaleString()} 股`:""}</p>
    ${series.length?`<canvas id="scv" width="900" height="300"></canvas>
-   <table><tr><th>日期</th><th>收盤</th><th>漲跌%</th><th>法人股數</th></tr>
+   <div class="small">實線：收盤價；虛線：月線（20日均價）</div>
+   <table><tr><th>日期</th><th>收盤</th><th>漲跌%</th><th>法人股數</th><th>成交張數</th></tr>
    ${[...series].reverse().slice(0,10).map(p=>`<tr><td>${p.date}</td><td>${p.close??"待補"}</td>
      <td class="${cls(p.pct)}">${fmtPct(p.pct)}</td>
-     <td>${p.totalShares?.toLocaleString()??"待補"}</td></tr>`).join("")}</table>`
+     <td>${p.totalShares?.toLocaleString()??"待補"}</td>
+     <td>${p.volume!=null?Math.round(p.volume/1000).toLocaleString():"待補"}</td></tr>`).join("")}</table>`
    :'<p class="note">近30日序列將於每日更新後提供。</p>'}`);
   if(series.length)drawSeries(series);
 };
 function drawSeries(series){
   const cv=$("#scv");if(!cv)return;const ctx=cv.getContext("2d");
   const pts=series.filter(p=>p.close!=null);if(pts.length<2)return;
-  const min=Math.min(...pts.map(p=>p.close)),max=Math.max(...pts.map(p=>p.close));
+  const mas=pts.map((p,i)=>i>=19?pts.slice(i-19,i+1).reduce((a,q)=>a+q.close,0)/20:null);
+  const vals=[...pts.map(p=>p.close),...mas.filter(v=>v!=null)];
+  const min=Math.min(...vals),max=Math.max(...vals);
+  const X=i=>20+i/(pts.length-1)*860, Y=v=>270-(v-min)/((max-min)||1)*240;
   ctx.strokeStyle="#4da3ff";ctx.lineWidth=3;ctx.beginPath();
-  pts.forEach((p,i)=>{const x=20+i/(pts.length-1)*860;
-    const y=270-(p.close-min)/((max-min)||1)*240;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+  pts.forEach((p,i)=>{i?ctx.lineTo(X(i),Y(p.close)):ctx.moveTo(X(i),Y(p.close))});
   ctx.stroke();
+  if(mas.some(v=>v!=null)){ctx.strokeStyle="#f5a623";ctx.lineWidth=2;
+    ctx.setLineDash([8,6]);ctx.beginPath();let started=false;
+    mas.forEach((v,i)=>{if(v==null)return;
+      started?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v));started=true});
+    ctx.stroke();ctx.setLineDash([])}
 }
 function showDrawer(html){const d=$("#drawer");d.innerHTML=html;d.classList.add("open");
   $("#overlay").classList.add("open")}
@@ -682,6 +1044,22 @@ function renderWatch(){
      ${rows.map(stockRow).join("")}</table>`:'<p class="note">尚無自選股，從搜尋或板塊詳情加入。</p>'}`;
   $("#addBatch").onclick=()=>{const codes=$("#batch").value.match(/[0-9]{4,6}[A-Z]?/g)||[];
     setWatch([...new Set([...watch(),...codes])]);init()};
+}
+function renderSettings(){
+  $("#app").innerHTML=`<h2>設定</h2>
+   <div class="card"><div class="label">判讀模組（動能標籤＋力道標＋白話判讀句）${helpBtn("settings")}</div>
+    <div class="seg"><button data-module="on" class="${moduleOn?"on":""}">開啟</button>
+    <button data-module="off" class="${!moduleOn?"on":""}">關閉</button></div>
+    <div class="sub">預設開啟，目前不收費。關閉後動能標籤、力道標與判讀句全部消失，設定記在這台裝置。</div></div>
+   <div class="card" style="margin-top:10px"><div class="label">漲跌顏色</div>
+    <div class="seg"><button data-color="redUp" class="${colorMode==="redUp"?"on":""}">紅漲綠跌</button>
+    <button data-color="greenUp" class="${colorMode==="greenUp"?"on":""}">綠漲紅跌</button></div>
+    <div class="sub">力道標的買／賣顏色跟隨此設定。</div></div>
+   <p class="note">資料來源與更新說明${helpBtn("source")}</p>`;
+  bindSeg("module",v=>{moduleOn=v==="on";
+    localStorage.setItem("insightModule",moduleOn?"on":"off");renderSettings()});
+  bindSeg("color",v=>{colorMode=v;localStorage.setItem("colorMode",v);
+    applyColorMode();renderSettings()});
 }
 function renderSearch(){
   $("#app").innerHTML=`<input type="search" id="q" placeholder="搜尋代號、股名、板塊、子板塊、題材">
