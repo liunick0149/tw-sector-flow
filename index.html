@@ -111,7 +111,7 @@ const HELP={
  margin:["融資餘額","上市融資餘額（金額）與較前一交易日的增減。融資增加代表散戶槓桿部位上升，減少則相反。"],
  coverage:["分類覆蓋","本站自建分類：每檔個股只歸入一個主要子板塊，子板塊加總等於大板塊；題材是另外的重疊標籤，一檔可屬多個題材，題材加總不可與板塊合計比較。分不準的個股先歸在各大板塊的「其他」子類，並在此揭露檔數。"],
  flow:["法人資金流向與分類邏輯","大板塊、子板塊、題材三種層級：每檔個股有一個主要子板塊（隸屬一個大板塊），另可掛多個題材標籤。板塊金額是成分股法人買賣超股數×收盤價估算的加總；「在買／在賣」是成分股中法人買超／賣超的檔數。分類為本站自建整理，非官方產業別。"],
- bubble:["泡泡圖四象限","橫軸是板塊當日漲跌幅，縱軸是法人買賣超金額，泡泡大小是法人進出規模（買賣超絕對值加總）。四象限：右上紅色＝價漲法人買，左上琥珀＝價跌法人買（逆勢承接），右下藍色＝價漲法人賣（漲勢中調節），左下綠色＝價跌法人賣。泡泡顏色跟著所在象限變。軌跡點是該板塊前幾日的位置，滑鼠移上去看當日資料；點泡泡或軌跡點可鎖定整條鏈逐點追蹤。座標預設自動伸縮：依目前顯示板塊在目前日期的漲跌幅與金額即時調整，單一板塊金額很大時軸跟著放大；也可切固定尺度（近20日範圍）方便跨日對照，縱軸為平方根尺度。歷史軌跡極端點可能貼邊，實際金額看資訊卡。鎖定某點後，前一天與後一天的點會有光暈與日期標籤暗示，方便沿鏈追蹤。"],
+ bubble:["泡泡圖四象限","橫軸是板塊當日漲跌幅，縱軸是法人買賣超金額，泡泡大小是法人進出規模（買賣超絕對值加總）。四象限：右上紅色＝價漲法人買，左上琥珀＝價跌法人買（逆勢承接），右下藍色＝價漲法人賣（漲勢中調節），左下綠色＝價跌法人賣。泡泡顏色跟著所在象限變。軌跡點是該板塊前幾日的位置，滑鼠移上去看當日資料；點泡泡或軌跡點可鎖定整條鏈逐點追蹤。座標預設自動伸縮：未鎖定時依目前顯示板塊在目前日期的漲跌幅與金額即時調整，單一板塊金額很大時軸跟著放大；點泡泡鎖定後，座標改以該板塊整條軌跡鏈（目前軌跡長度內所有歷史點與目前泡泡）的範圍為基準伸縮並留邊距，鏈上所有點都完整落在圖內不貼邊，其他板塊超出範圍會貼邊變淡，取消鎖定回到全圖尺度。也可切固定尺度（近20日範圍）方便跨日對照，固定模式下鎖定仍以固定尺度為準、軌跡點可能貼邊。縱軸為平方根尺度，實際金額看資訊卡。鎖定某點後，前一天與後一天的點會有光暈與日期標籤暗示，方便沿鏈追蹤。"],
  rank:["排行榜定義","板塊排行依所選期間（1／5／10／20個交易日）法人買賣超估算金額加總排序；期間漲跌幅為逐日漲跌幅複利。個股異常進出依今日法人買賣超估算金額的絕對值排序，金額大不必然代表異常，仍須對照個股平日量能。"],
  sector:["板塊詳情","顯示該板塊今日漲跌、法人買賣超與外資／投信／自營商拆分，下方為成分股清單（依法人買賣超排序）。金額為買賣超股數×收盤價估算。題材成分可與其他題材重疊。"],
  stock:["個股詳情","收盤價、漲跌幅與三大法人買賣超估算金額；下方為近30日股價走勢與逐日法人買賣超股數（官方公布值）。星號可加入自選。"],
@@ -313,6 +313,20 @@ function autoScaleFor(items){
   return{xmax:Math.max(2,Math.ceil(mx*1.15*2)/2),
          ymax:Math.max(10,Math.ceil(my*1.18/5)*5)};
 }
+function lockScaleFor(W,H,pad){
+  // 鎖定時：以該板塊整條軌跡鏈（目前軌跡長度內歷史點＋目前泡泡）定界，
+  // 以像素邊距反推尺度，極值點中心距圖邊至少約 72px，整條鏈不貼邊
+  const pts=chainPoints(lock.name);
+  if(!pts.length)return null;
+  const mx=Math.max(0,...pts.map(p=>Math.abs(p.item.pct||0)));
+  const my=Math.max(0,...pts.map(p=>Math.abs(p.item.totalAmt||0)/1e8));
+  const margin=72, availX=W-2*pad, halfY=H/2-pad;
+  // 橫軸線性：pad+(xmax-mx)/(2xmax)*availX >= margin
+  const fx=availX/(availX-2*Math.max(0,margin-pad));
+  // 縱軸平方根：H/2-sqrt(my/ymax)*halfY >= margin
+  const fy=1/Math.pow(Math.max(.1,(H/2-margin)/halfY),2);
+  return{xmax:Math.max(1.5,mx*fx*1.06),ymax:Math.max(5,my*fy*1.05)};
+}
 function visibleItems(){
   const items=D.frames[level][frameIdx].items, sel=getSel();
   if(sel)return items.filter(i=>sel.includes(i.sector));
@@ -323,7 +337,9 @@ function drawBubble(){
   const cv=$("#cv");if(!cv)return;const ctx=cv.getContext("2d");
   const frames=D.frames[level], items=visibleItems();
   const W=cv.width,H=cv.height,pad=56;
-  const target=scaleMode==="fixed"?scaleFor():autoScaleFor(items);
+  const lockBasis=scaleMode==="auto"&&lock&&items.some(i=>i.sector===lock.name);
+  const target=scaleMode==="fixed"?scaleFor()
+    :lockBasis?(lockScaleFor(W,H,pad)||autoScaleFor(items)):autoScaleFor(items);
   if(!dispScale)dispScale={...target};
   // 尺度平滑伸縮（回放/拖日期/改勾選/切模式時漸變，不跳動）
   dispScale.xmax+=(target.xmax-dispScale.xmax)*.16;
@@ -331,7 +347,7 @@ function drawBubble(){
   if(Math.abs(target.xmax-dispScale.xmax)>.01||Math.abs(target.ymax-dispScale.ymax)>.05)scheduleDraw();
   const{xmax,ymax}=dispScale;
   const si=$("#scaleInfo");
-  if(si)si.textContent=`目前尺度：橫軸 ±${xmax.toFixed(1)}%｜縱軸 ±${Math.round(ymax)}億（${scaleMode==="fixed"?"固定":"自動"}）`;
+  if(si)si.textContent=`目前尺度：橫軸 ±${xmax.toFixed(1)}%｜縱軸 ±${Math.round(ymax)}億（${scaleMode==="fixed"?(lock?"固定，鎖定時仍以固定尺度為準":"固定"):lockBasis?`自動，以 ${lock.name} 軌跡鏈為基準`:"自動"}）`;
   const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
   const X=v=>pad+(clamp(v,xmax)+xmax)/(2*xmax)*(W-2*pad);
   // 縱軸平方根尺度：大金額不壓扁小泡泡
@@ -528,7 +544,7 @@ function renderLockPanel(){
   const i=pts.indexOf(sel);
   panel.style.display="block";
   panel.innerHTML=`<div><b>已鎖定 ${esc(lock.name)} 整條軌跡</b>
-    <span class="small">共 ${pts.length} 個點</span>
+    <span class="small">共 ${pts.length} 個點｜${scaleMode==="fixed"?"固定尺度模式，鎖定時仍以固定尺度為準":`目前座標以 ${esc(lock.name)} 軌跡鏈為尺度基準`}</span>
     <button class="chip" style="float:right" onclick="unlockChain()">取消鎖定</button></div>
    <div style="margin:8px 0">${pointInfoHTML(lock.name,sel.date,sel.idx,sel.item)}</div>
    <div class="seg">
