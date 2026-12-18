@@ -82,6 +82,10 @@ border-radius:999px;padding:5px 11px;margin:3px;font-size:14px;cursor:pointer}
 "use strict";
 let D=null, view="overview", level="sector", period=1, frameIdx=-1, playing=null;
 let quadFilter=null, trailLen=1, lock=null, hoverName=null, anim=null;
+let scaleMode=localStorage.getItem("bubbleScaleMode")==="fixed"?"fixed":"auto";
+let dispScale=null, drawScheduled=false;
+function scheduleDraw(){if(drawScheduled)return;drawScheduled=true;
+  requestAnimationFrame(()=>{drawScheduled=false;drawBubble()})}
 const $=s=>document.querySelector(s);
 const fmtYi=v=>v==null?"待補":(v/1e8).toFixed(1)+"億";
 const fmtYiS=v=>v==null?"待補":(v>0?"+":"")+(v/1e8).toFixed(1)+"億";
@@ -107,7 +111,7 @@ const HELP={
  margin:["融資餘額","上市融資餘額（金額）與較前一交易日的增減。融資增加代表散戶槓桿部位上升，減少則相反。"],
  coverage:["分類覆蓋","本站自建分類：每檔個股只歸入一個主要子板塊，子板塊加總等於大板塊；題材是另外的重疊標籤，一檔可屬多個題材，題材加總不可與板塊合計比較。分不準的個股先歸在各大板塊的「其他」子類，並在此揭露檔數。"],
  flow:["法人資金流向與分類邏輯","大板塊、子板塊、題材三種層級：每檔個股有一個主要子板塊（隸屬一個大板塊），另可掛多個題材標籤。板塊金額是成分股法人買賣超股數×收盤價估算的加總；「在買／在賣」是成分股中法人買超／賣超的檔數。分類為本站自建整理，非官方產業別。"],
- bubble:["泡泡圖四象限","橫軸是板塊當日漲跌幅，縱軸是法人買賣超金額，泡泡大小是法人進出規模（買賣超絕對值加總）。四象限：右上紅色＝價漲法人買，左上琥珀＝價跌法人買（逆勢承接），右下藍色＝價漲法人賣（漲勢中調節），左下綠色＝價跌法人賣。泡泡顏色跟著所在象限變。軌跡點是該板塊前幾日的位置，滑鼠移上去看當日資料；點泡泡或軌跡點可鎖定整條鏈逐點追蹤。座標尺度以近20日範圍固定，極端值貼邊顯示，實際金額看資訊卡。"],
+ bubble:["泡泡圖四象限","橫軸是板塊當日漲跌幅，縱軸是法人買賣超金額，泡泡大小是法人進出規模（買賣超絕對值加總）。四象限：右上紅色＝價漲法人買，左上琥珀＝價跌法人買（逆勢承接），右下藍色＝價漲法人賣（漲勢中調節），左下綠色＝價跌法人賣。泡泡顏色跟著所在象限變。軌跡點是該板塊前幾日的位置，滑鼠移上去看當日資料；點泡泡或軌跡點可鎖定整條鏈逐點追蹤。座標預設自動伸縮：依目前顯示板塊在目前日期的漲跌幅與金額即時調整，單一板塊金額很大時軸跟著放大；也可切固定尺度（近20日範圍）方便跨日對照，縱軸為平方根尺度。歷史軌跡極端點可能貼邊，實際金額看資訊卡。鎖定某點後，前一天與後一天的點會有光暈與日期標籤暗示，方便沿鏈追蹤。"],
  rank:["排行榜定義","板塊排行依所選期間（1／5／10／20個交易日）法人買賣超估算金額加總排序；期間漲跌幅為逐日漲跌幅複利。個股異常進出依今日法人買賣超估算金額的絕對值排序，金額大不必然代表異常，仍須對照個股平日量能。"],
  sector:["板塊詳情","顯示該板塊今日漲跌、法人買賣超與外資／投信／自營商拆分，下方為成分股清單（依法人買賣超排序）。金額為買賣超股數×收盤價估算。題材成分可與其他題材重疊。"],
  stock:["個股詳情","收盤價、漲跌幅與三大法人買賣超估算金額；下方為近30日股價走勢與逐日法人買賣超股數（官方公布值）。星號可加入自選。"],
@@ -217,6 +221,10 @@ function renderBubble(){
    ${sel?'<button id="selAll">顯示全部</button>':""}
    <span class="small">歷史軌跡</span>${TRAILS.map(([v,n])=>
      `<button data-trail="${v}" class="${trailLen===v?"on":""}">${n}</button>`).join("")}</div>
+   <div class="seg"><span class="small">座標尺度</span>
+   <button data-scale="auto" class="${scaleMode==="auto"?"on":""}">自動伸縮</button>
+   <button data-scale="fixed" class="${scaleMode==="fixed"?"on":""}">固定尺度</button>
+   <span class="small" id="scaleInfo"></span></div>
    <div id="bubbleWrap"><canvas id="cv" width="900" height="640"></canvas><div id="tip"></div></div>
    <p class="small">橫軸：漲跌幅%｜縱軸：法人買賣超（億）｜泡泡大小：法人進出規模。滑鼠移到軌跡點看當日資料；點泡泡或軌跡點鎖定整條鏈。</p>
    <div id="lockPanel" style="display:${lock?"block":"none"}"></div>
@@ -227,6 +235,7 @@ function renderBubble(){
   bindSeg("lv",v=>{level=v;frameIdx=-1;lock=null;hoverName=null;stopPlay();init()});
   bindSeg("quad",v=>{quadFilter=v||null;renderBubble()});
   bindSeg("trail",v=>{trailLen=+v;renderBubble()});
+  bindSeg("scale",v=>{scaleMode=v;localStorage.setItem("bubbleScaleMode",v);renderBubble()});
   $("#pickBtn").onclick=openPicker;
   const sa=$("#selAll");if(sa)sa.onclick=()=>{setSel(null);renderBubble()};
   $("#slider").oninput=e=>{const to=+e.target.value;anim={from:frameIdx,to,start:performance.now(),dur:350};
@@ -290,11 +299,19 @@ function mixColor(a,b,t){const A=hexRgb(a),B=hexRgb(b);
   return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(",")})`}
 function rgba(hex,a){const[r,g,b]=hexRgb(hex);return `rgba(${r},${g},${b},${a})`}
 function scaleFor(){
+  // 固定尺度：近20日全部板塊範圍（高分位數定界，極端值貼邊）
   const frames=D.frames[level];
   const xs=[],ys=[];
   for(const f of frames)for(const i of f.items){xs.push(Math.abs(i.pct||0));ys.push(Math.abs(i.totalAmt||0)/1e8)}
   const q=(arr,p)=>{const s=[...arr].sort((a,b)=>a-b);return s[Math.floor(p*(s.length-1))]||0};
   return{xmax:Math.max(3,q(xs,.98))*1.08,ymax:Math.max(20,q(ys,.92))*1.15};
+}
+function autoScaleFor(items){
+  // 自動伸縮：只依目前顯示板塊在目前播放日的範圍，軌跡極端值不計入
+  const mx=Math.max(0,...items.map(i=>Math.abs(i.pct||0)));
+  const my=Math.max(0,...items.map(i=>Math.abs(i.totalAmt||0)/1e8));
+  return{xmax:Math.max(2,Math.ceil(mx*1.15*2)/2),
+         ymax:Math.max(10,Math.ceil(my*1.18/5)*5)};
 }
 function visibleItems(){
   const items=D.frames[level][frameIdx].items, sel=getSel();
@@ -306,16 +323,25 @@ function drawBubble(){
   const cv=$("#cv");if(!cv)return;const ctx=cv.getContext("2d");
   const frames=D.frames[level], items=visibleItems();
   const W=cv.width,H=cv.height,pad=56;
-  const{xmax,ymax}=scaleFor();
+  const target=scaleMode==="fixed"?scaleFor():autoScaleFor(items);
+  if(!dispScale)dispScale={...target};
+  // 尺度平滑伸縮（回放/拖日期/改勾選/切模式時漸變，不跳動）
+  dispScale.xmax+=(target.xmax-dispScale.xmax)*.16;
+  dispScale.ymax+=(target.ymax-dispScale.ymax)*.16;
+  if(Math.abs(target.xmax-dispScale.xmax)>.01||Math.abs(target.ymax-dispScale.ymax)>.05)scheduleDraw();
+  const{xmax,ymax}=dispScale;
+  const si=$("#scaleInfo");
+  if(si)si.textContent=`目前尺度：橫軸 ±${xmax.toFixed(1)}%｜縱軸 ±${Math.round(ymax)}億（${scaleMode==="fixed"?"固定":"自動"}）`;
   const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
   const X=v=>pad+(clamp(v,xmax)+xmax)/(2*xmax)*(W-2*pad);
-  const Y=v=>H-pad-(clamp(v,ymax)+ymax)/(2*ymax)*(H-2*pad);
+  // 縱軸平方根尺度：大金額不壓扁小泡泡
+  const Y=v=>H/2-Math.sign(v)*Math.sqrt(Math.abs(clamp(v,ymax))/ymax)*(H/2-pad);
   // 動畫插值（回放/拖拉時平滑移動與變色）
   let t=1,fromItems=null;
   if(anim&&anim.to===frameIdx){
     t=Math.min(1,(performance.now()-anim.start)/anim.dur);
     fromItems=new Map(frames[anim.from].items.map(i=>[i.sector,i]));
-    if(t<1)requestAnimationFrame(drawBubble);else anim=null;
+    if(t<1)scheduleDraw();else anim=null;
   }
   const disp=it=>{
     const f=fromItems&&fromItems.get(it.sector);
@@ -343,6 +369,11 @@ function drawBubble(){
   corner("downSell","價跌法人賣",10,H-12,"left");corner("upSell","價漲法人賣",W-10,H-12,"right");
   ctx.fillStyle="#93a3b5";ctx.textAlign="left";
   ctx.fillText("法人買（億）",10,Y(0)-8);ctx.fillText("法人賣",10,Y(0)+24);
+  ctx.font="16px sans-serif";ctx.fillStyle="#93a3b5";
+  ctx.textAlign="left";ctx.fillText(`+${Math.round(ymax)}億`,10,54);
+  ctx.fillText(`-${Math.round(ymax)}億`,10,H-42);
+  ctx.fillText(`-${xmax.toFixed(1)}%`,10,Y(0)+48);
+  ctx.textAlign="right";ctx.fillText(`+${xmax.toFixed(1)}%`,W-10,Y(0)+24);
   const highlight=lock?lock.name:hoverName;
   const gmax=Math.max(...frames.flatMap(f=>f.items.map(i=>i.grossAmt||0)),1);
   bubblePts=[];trailPts=[];
@@ -356,13 +387,53 @@ function drawBubble(){
     const d=disp(it);
     const coords=pts.map((p,i)=>i===pts.length-1
       ?{x:X(d.pct),y:Y(d.amt),p}:{x:X(p.item.pct||0),y:Y((p.item.totalAmt||0)/1e8),p});
+    // 鎖定鏈：選中點與前/後一天的相鄰暗示
+    let selIdx=-1;
+    if(lock&&lock.name===it.sector){
+      selIdx=coords.findIndex(c=>c.p.date===lock.date);
+      if(selIdx<0&&coords.length){selIdx=coords.length-1;lock.date=coords[selIdx].p.date}
+    }
+    const adjSeg=i=>selIdx>=0&&(i===selIdx||i===selIdx+1); // 線段 i 連接 i-1 -> i
     for(let i=1;i<coords.length;i++){
       const age=coords.length-i; // 越舊越淡
       ctx.beginPath();ctx.moveTo(coords[i-1].x,coords[i-1].y);
       ctx.lineTo(coords[i].x,coords[i].y);
       ctx.strokeStyle=rgba(QUADS[quadOf(coords[i].p.item)].color,
-        dim?.06:isHi?.95:Math.max(.18,.75-age*.12));
-      ctx.lineWidth=isHi?3.5:2;ctx.stroke();
+        dim?.06:adjSeg(i)?1:isHi?.95:Math.max(.18,.75-age*.12));
+      ctx.lineWidth=adjSeg(i)?6:isHi?3.5:2;ctx.stroke();
+      if(adjSeg(i)){ // 方向箭頭（指向較新的那天）
+        const a=coords[i-1],b=coords[i],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+        const ang=Math.atan2(b.y-a.y,b.x-a.x);
+        ctx.beginPath();
+        ctx.moveTo(mx+Math.cos(ang)*11,my+Math.sin(ang)*11);
+        ctx.lineTo(mx+Math.cos(ang+2.6)*10,my+Math.sin(ang+2.6)*10);
+        ctx.lineTo(mx+Math.cos(ang-2.6)*10,my+Math.sin(ang-2.6)*10);
+        ctx.closePath();ctx.fillStyle="#fff";ctx.fill();
+      }
+    }
+    if(selIdx>=0){ // 相鄰點脈衝光暈＋日期膠囊
+      const pulse=.5+.5*Math.sin(Date.now()/280);
+      for(const j of[selIdx-1,selIdx+1]){
+        if(j<0||j>=coords.length)continue;
+        const c=coords[j],col=QUADS[quadOf(c.p.item)].color;
+        const baseR=j===coords.length-1?16+34*Math.sqrt((c.p.item.grossAmt||0)/gmax):7;
+        ctx.beginPath();ctx.arc(c.x,c.y,baseR+5+pulse*6,0,7);
+        ctx.strokeStyle=rgba(col,.35+.45*pulse);ctx.lineWidth=3;ctx.stroke();
+        ctx.beginPath();ctx.arc(c.x,c.y,baseR+2,0,7);
+        ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2;ctx.stroke();
+        const label=(j<selIdx?"前一天 ":"後一天 ")+c.p.date.slice(5).replace("-","/");
+        ctx.font="bold 16px sans-serif";
+        const tw=ctx.measureText(label).width+18,th=26;
+        let lx=Math.max(4,Math.min(W-tw-4,c.x-tw/2));
+        let ly=c.y-baseR-th-14;if(ly<4)ly=c.y+baseR+12;
+        ctx.beginPath();
+        if(ctx.roundRect)ctx.roundRect(lx,ly,tw,th,13);else ctx.rect(lx,ly,tw,th);
+        ctx.fillStyle="rgba(13,18,25,.92)";ctx.fill();
+        ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.stroke();
+        ctx.fillStyle="#fff";ctx.textAlign="center";
+        ctx.fillText(label,lx+tw/2,ly+18);
+      }
+      scheduleDraw(); // 脈衝動畫持續重繪（鎖定中）
     }
     coords.slice(0,-1).forEach((c,i)=>{
       const age=coords.length-1-i;
