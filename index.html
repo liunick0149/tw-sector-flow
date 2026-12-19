@@ -339,15 +339,17 @@ function sentiment(){
   comps.push({name:"漲跌家數",weight:30,
     raw:(up!=null&&down!=null)?`漲 ${up}／跌 ${down}`:null,
     score:(up+down)>0?clamp100(up/(up+down)*100):null});
-  const insti=(m.foreignAmount||0)+(m.trustAmount||0)+(m.dealerAmount||0);
+  const hasInsti=D.stocks.some(x=>x.totalAmt!=null)&&
+    [m.foreignAmount,m.trustAmount,m.dealerAmount].every(v=>v!=null);
+  const insti=hasInsti?m.foreignAmount+m.trustAmount+m.dealerAmount:null;
   let turnover=m.turnoverAmount>0?m.turnoverAmount:null,approx=false;
   if(!turnover){const s=D.stocks.reduce((a,x)=>a+(x.turnoverAmt||0),0);
     if(s>0)turnover=s}
   if(!turnover){const s=D.stocks.reduce((a,x)=>a+(stockApprox(x)||0),0);
     if(s>0){turnover=s;approx=true}}
   comps.push({name:"法人現貨",weight:30,
-    raw:turnover?`淨額 ${fmtFineS(insti)}／成交 ${fmtFine(turnover)}${approx?"（約）":""}`:null,
-    score:turnover?clamp100(50+insti/turnover*1000):null});
+    raw:(insti!=null&&turnover)?`淨額 ${fmtFineS(insti)}／成交 ${fmtFine(turnover)}${approx?"（約）":""}`:null,
+    score:(insti!=null&&turnover)?clamp100(50+insti/turnover*1000):null});
   comps.push({name:"加權指數",weight:25,
     raw:m.taiexPct!=null?fmtPct(m.taiexPct):null,
     score:m.taiexPct!=null?clamp100(50+m.taiexPct*15):null});
@@ -383,7 +385,12 @@ function insightsHTML(){
     }
   }
   const link=n=>`<a href="#" style="color:var(--accent)" onclick="openSector('${esc(n)}','sector');return false">${esc(n)}</a>`;
-  const rows=[
+  const latestMissing=frames[frames.length-1].items.every(i=>i.totalAmt==null);
+  const rows=latestMissing?[
+   "連買／連賣最長：今日法人資料待補",
+   "異常倍數：今日法人資料待補",
+   "買賣換邊：今日法人資料待補",
+  ]:[
    `連買／連賣最長：${bestBuy?`${link(bestBuy.name)} 連買 ${bestBuy.streak} 天`:"無連買"}；${bestSell?`${link(bestSell.name)} 連賣 ${bestSell.streak} 天`:"無連賣"}`,
    anomaly?`異常倍數：${link(anomaly.name)} 今日法人進出 ${fmtFine(anomaly.today)}，約為過去平均的 ${anomaly.mult.toFixed(1)} 倍`:"異常倍數：資料不足",
    flip?`買賣換邊：${link(flip.name)} 由${flip.prev>0?"買超":"賣超"}轉為${flip.amt>0?"買超":"賣超"}（${fmtFineS(flip.amt)}）`:"買賣換邊：今日無板塊換邊",
