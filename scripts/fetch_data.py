@@ -696,6 +696,10 @@ def build_day(d: date, known: dict, company: dict) -> dict:
         tpex = fetch_tpex_day(d)
     except Exception as e:
         incomplete.append(f"TPEx: {e}")
+    if twse["quotes"] and not twse["insti"]:
+        incomplete.append("TWSE institutional: no rows")
+    if tpex["quotes"] and not tpex["insti"]:
+        incomplete.append("TPEx institutional: no rows")
     stocks = []
     codes = {c for c in set(twse["quotes"]) | set(tpex["quotes"])
              | set(twse["insti"]) | set(tpex["insti"]) if is_stock_code(c)}
@@ -778,13 +782,17 @@ def assemble(days_data: list[dict]) -> dict:
                                  ("futForeignNet", "futForeignChange")):
             if market.get(cur_key) is not None and prev.get(cur_key) is not None:
                 market[chg_key] = market[cur_key] - prev[cur_key]
+    def amount_total(field):
+        vals = [s[field] for s in stocks if s.get(field) is not None]
+        return sum(vals) if vals else None
+
     market.update({
         "upCount": sum(1 for s in stocks if (s["pct"] or 0) > 0),
         "downCount": sum(1 for s in stocks if (s["pct"] or 0) < 0),
         "flatCount": sum(1 for s in stocks if s["pct"] == 0),
-        "foreignAmount": sum(s["foreignAmt"] or 0 for s in stocks),
-        "trustAmount": sum(s["trustAmt"] or 0 for s in stocks),
-        "dealerAmount": sum(s["dealerAmt"] or 0 for s in stocks),
+        "foreignAmount": amount_total("foreignAmt"),
+        "trustAmount": amount_total("trustAmt"),
+        "dealerAmount": amount_total("dealerAmt"),
     })
     _turnover = sum(s["turnoverAmt"] for s in stocks if s.get("turnoverAmt"))
     if _turnover:
