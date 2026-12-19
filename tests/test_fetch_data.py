@@ -140,6 +140,22 @@ class TestSharesOutstanding(unittest.TestCase):
         self.assertIsNone(fd.shares_from_company_row({"實收資本額": "999"}))
 
 
+class TestAssembleMissingInstitutional(unittest.TestCase):
+    def test_market_amounts_are_none_not_zero(self):
+        stock = {"code": "2330", "name": "台積電", "market": "TWSE",
+                 "sector": "半導體", "subSector": "晶圓代工", "themes": [],
+                 "close": 100, "pct": 1.0, "volume": 1000,
+                 "foreignShares": None, "trustShares": None,
+                 "dealerShares": None, "totalShares": None,
+                 "foreignAmt": None, "trustAmt": None,
+                 "dealerAmt": None, "totalAmt": None}
+        out = fd.assemble([{"date": "2026-12-18", "stocks": [stock],
+                            "incomplete": [], "market": {"date": "2026-12-18"}}])
+        self.assertIsNone(out["market"]["foreignAmount"])
+        self.assertIsNone(out["market"]["trustAmount"])
+        self.assertIsNone(out["market"]["dealerAmount"])
+
+
 class TestAggregateTurnover(unittest.TestCase):
     def test_turnover_sum_and_none(self):
         base = {"sector": "半導體", "subSector": "晶圓代工", "themes": [],
