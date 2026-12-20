@@ -7,6 +7,12 @@
   - 證券櫃檯買賣中心 TPEx：上櫃三大法人買賣超、上櫃每日收盤行情、
     OpenAPI 上櫃公司基本資料
   - 臺灣期貨交易所 TAIFEX：外資台指期未平倉、選擇權 Put/Call 比
+  - 主動式 ETF（國內成分證券主動式股票型）：名單/發行單位數取證交所
+    OpenAPI t187ap47_L，成交價/淨值/折溢價取證交所 MIS all_etf，
+    每日持股取各投信每日揭露投資組合之公開彙整頁（ETF資訊網成分股頁，
+    與本地版同一來源；頁面標示 issuer-official/fugle）。歷史快照存入
+    data.json 的 etf.snapshots（讀回上一版 append，保留最近 35 日），
+    抓取失敗降級標待補/沿用舊快照，不影響整體 data.json 產出。
 
 原則：
   - 法人買賣超「金額」= 買賣超股數 × 當日收盤價，為估算值，介面須標明。
@@ -816,6 +822,591 @@ def assemble(days_data: list[dict]) -> dict:
     }
 
 
+# ---------------------------------------------------------------- 主動式 ETF
+# 端點清單（唯讀 GET；持股彙整頁 robots.txt Allow: /、Disallow: /api/，
+# 只抓公開頁面不抓其 API）。逐家投信官網 PCF 格式各異且常改版，本地版
+# 已採彙整頁為單一穩定入口，分享版沿用同一來源與口徑；授權未確認，
+# 介面須註明來源，抓不到/落後的 ETF 明示 lagging/missing，不捏造數字。
+ETF_SOURCES = [
+    {"name": "證交所 OpenAPI t187ap47_L（ETF 基本資料/發行單位數）",
+     "url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"},
+    {"name": "證交所 MIS ETF 發行單位變動及淨值揭露（all_etf）",
+     "url": "https://mis.twse.com.tw/stock/data/all_etf.txt"},
+    {"name": "ETF資訊網成分股頁（各投信每日揭露投資組合之彙整）",
+     "url": "https://www.etfinfo.tw/etf/{code}/holdings"},
+]
+ETF_UNIVERSE_URL = ETF_SOURCES[0]["url"]
+ETF_MIS_URL = ETF_SOURCES[1]["url"]
+ETF_HOLDINGS_URL = ETF_SOURCES[2]["url"]
+ETF_SNAPSHOT_KEEP = 35          # 約 35 個交易日，足供 30 日累積（需 31 份）
+ETF_CHANGE_THRESHOLD = 1_000_000  # 共識/異動門檻 NT$100 萬（與本地版一致）
+ETF_ISSUERS = ["第一金", "中國信託", "施羅德", "貝萊德", "國泰", "摩根",
+               "統一", "聯博", "富邦", "中信", "凱基", "永豐", "玉山",
+               "群益", "台新", "復華", "野村", "安聯", "兆豐", "元大"]
+
+
+def roc_to_iso(v) -> str | None:
+    """民國 yyyMMdd（1151218）或西元 yyyyMMdd -> YYYY-MM-DD。"""
+    s = re.sub(r"[^0-9]", "", str(v or ""))
+    if len(s) == 7:
+        return f"{int(s[:3]) + 1911:04d}-{s[3:5]}-{s[5:7]}"
+    if len(s) == 8:
+        return f"{s[:4]}-{s[4:6]}-{s[6:8]}"
+    return None
+
+
+def etf_issuer_of(name: str) -> str:
+    rest = re.sub(r"^主動", "", str(name or ""))
+    for issuer in ETF_ISSUERS:
+        if rest.startswith(issuer):
+            return issuer
+    return ""
+
+
+def parse_etf_universe(payload) -> list[dict]:
+    """t187ap47_L -> 國內成分證券主動式股票 ETF 名單（排除國外成分/債券型）。
+
+    回傳 [{code, name, issuer, units, unitsDate, listedDate}]，依代號排序。
+    """
+    if not isinstance(payload, list):
+        raise ValueError("TWSE ETF list: unexpected shape")
+    out = []
+    for r in payload:
+        if not isinstance(r, dict):
+            continue
+        ftype = str(r.get("基金類型") or "")
+        if "國內成分證券主動式" not in ftype or "(股票)" not in ftype:
+            continue
+        code = str(r.get("基金代號") or "").strip()
+        name = str(r.get("基金簡稱") or "").strip()
+        if not code or not name:
+            continue
+        units = num(r.get("發行單位數/轉換數"))
+        out.append({"code": code, "name": name, "issuer": etf_issuer_of(name),
+                    "units": int(units) if units is not None else None,
+                    "unitsDate": roc_to_iso(r.get("出表日期")),
+                    "listedDate": roc_to_iso(r.get("上市日期"))})
+    if not out:
+        raise ValueError("TWSE ETF list: no active ETFs")
+    return sorted(out, key=lambda f: f["code"])
+
+
+def parse_etf_mis(payload) -> dict[str, dict]:
+    """MIS all_etf -> {code: {units, unitsDiff, close, nav, premiumPct, date}}。
+
+    欄位：a 代號、b 名稱、c 已發行單位數、d 與前日差異、e 成交價、
+    f 投信預估淨值（盤後多已更新為當日淨值）、g 預估折溢價%、h 前一
+    營業日淨值、i 資料日期。premiumPct 以 (close/nav-1)*100 重算，
+    缺 close/nav 時退回官方 g，皆缺為 None。
+    """
+    rows = []
+    if isinstance(payload, dict):
+        for value in payload.values():
+            if isinstance(value, list):
+                for item in value:
+                    if isinstance(item, dict):
+                        rows.extend(item.get("msgArray") or [])
+    out = {}
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        code = str(r.get("a") or "").strip()
+        if not code:
+            continue
+        close, nav = num(r.get("e")), num(r.get("f"))
+        premium = (close / nav - 1) * 100 if close and nav else num(r.get("g"))
+        units = num(r.get("c"))
+        out[code] = {"units": int(units) if units is not None else None,
+                     "unitsDiff": num(r.get("d")), "close": close, "nav": nav,
+                     "premiumPct": premium, "date": roc_to_iso(r.get("i"))}
+    return out
+
+
+def _unflatten_nuxt(html: str):
+    """Nuxt SSR payload（devalue 格式）還原：陣列元素以索引互相參照。"""
+    m = re.search(r"data-nuxt-data[^>]*>([\s\S]*?)</script>", html)
+    if not m:
+        return None
+    try:
+        arr = json.loads(m.group(1))
+    except ValueError:
+        return None
+    if not isinstance(arr, list):
+        return None
+    cache: dict[int, object] = {}
+
+    def hydrate(i):
+        if not isinstance(i, int) or isinstance(i, bool):
+            return i
+        if i < 0:  # devalue 特殊值（undefined/NaN 等）
+            return None
+        if i in cache:
+            return cache[i]
+        v = arr[i] if i < len(arr) else None
+        if isinstance(v, list):
+            if v and isinstance(v[0], str):
+                tag = v[0]
+                if tag in ("ShallowReactive", "Reactive", "Ref", "ShallowRef"):
+                    r = hydrate(v[1]) if len(v) > 1 else None
+                elif tag == "Set":
+                    r = [hydrate(x) for x in v[1:]]
+                else:  # Date 等型別標籤
+                    r = v[1] if len(v) > 1 else None
+                cache[i] = r
+                return r
+            r = []
+            cache[i] = r
+            r.extend(hydrate(x) for x in v)
+            return r
+        if isinstance(v, dict):
+            r = {}
+            cache[i] = r
+            for k, val in v.items():
+                r[k] = hydrate(val)
+            return r
+        cache[i] = v
+        return v
+
+    return hydrate(0)
+
+
+def _etf_holding_rows(raw_rows) -> list[list]:
+    """彙整頁持股列 -> [[code, shares, weightPct], ...]（僅股票/ETF 列）。
+
+    期貨/現金等非股票列（代號如 TX:2027-01:B）不計入；股數缺漏/<=0 跳過，
+    不填 0。weightPct 可為 None。
+    """
+    rows = []
+    for r in raw_rows or []:
+        if not isinstance(r, dict):
+            continue
+        code = str(r.get("code") or "").strip()
+        shares = num(r.get("shares"))
+        if not is_stock_code(code) or shares is None or shares <= 0:
+            continue
+        rows.append([code, int(round(shares)), num(r.get("weight"))])
+    return rows
+
+
+def parse_etf_holdings_page(html: str, code: str) -> dict:
+    """ETF資訊網成分股頁 -> {date, source, holdings, statedCount, market}。
+
+    優先解析頁面內嵌的完整持股（SSR 表格只渲染前 50 列），失敗退回表格；
+    兩者皆失敗 raise ValueError，由呼叫端標 missing/沿用舊快照。
+    market 為彙整站最新市場資料 {date, nav, aum, premiumPct, price}，
+    日期可能與持股快照日不同，僅作 MIS 缺漏時的備援。
+    """
+    root = _unflatten_nuxt(html)
+    data = root.get("data") if isinstance(root, dict) else None
+    base = data.get(f"etf-detail-base-{code}") if isinstance(data, dict) else None
+    if isinstance(base, dict):
+        hobj = base.get("holdings") if isinstance(base.get("holdings"), dict) else {}
+        snap_date = str(hobj.get("snapshotDate") or "")
+        raw = hobj.get("holdings")
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", snap_date) and isinstance(raw, list):
+            rows = _etf_holding_rows(raw)
+            if rows:
+                lm = base.get("latestMarket") if isinstance(
+                    base.get("latestMarket"), dict) else {}
+                lm_date = str(lm.get("date") or "")
+                return {"date": snap_date,
+                        "source": str(hobj["source"]) if hobj.get("source") else None,
+                        "holdings": rows, "statedCount": len(raw),
+                        "market": {
+                            "date": lm_date if re.fullmatch(
+                                r"\d{4}-\d{2}-\d{2}", lm_date) else None,
+                            "nav": num(lm.get("nav")), "aum": num(lm.get("aum")),
+                            "premiumPct": num(lm.get("premium")),
+                            "price": num(lm.get("price"))}}
+    # 備援：SSR 表格（僅前 50 列，尾端持股可能截斷）
+    date_m = re.search(r"快照\s*(\d{4}-\d{2}-\d{2})", html)
+    if not date_m:
+        raise ValueError(f"{code}: snapshot date not found")
+    count_m = re.search(r"共\s*(\d+)\s*檔持股", html)
+    raw_rows = []
+    for row_m in re.finditer(r'<tr class="holding-row"[^>]*>([\s\S]*?)</tr>', html):
+        row = row_m.group(1)
+        code_m = re.search(r'href="/stock/([^"]+)"', row)
+        weight_m = re.search(r"([\d.]+)%", row)
+        after = row[weight_m.end():] if weight_m else row
+        shares_m = re.search(r">([\d,]{2,})<", after)
+        raw_rows.append({"code": code_m.group(1) if code_m else "",
+                         "weight": weight_m.group(1) if weight_m else None,
+                         "shares": shares_m.group(1) if shares_m else None})
+    rows = _etf_holding_rows(raw_rows)
+    if not rows:
+        raise ValueError(f"{code}: no holding rows parsed")
+    return {"date": date_m.group(1), "source": None, "holdings": rows,
+            "statedCount": int(count_m.group(1)) if count_m else None,
+            "market": None}
+
+
+# ------------------------------------------------ ETF 計算（可離線測試）
+def _holdings_map(holdings) -> dict[str, float]:
+    """[[code, shares, ...], ...] 或 {code: shares} -> {code: shares}。"""
+    if isinstance(holdings, dict):
+        return {str(c): float(s) for c, s in holdings.items() if s is not None}
+    out = {}
+    for row in holdings or []:
+        if isinstance(row, (list, tuple)) and len(row) >= 2 and row[1] is not None:
+            out[str(row[0])] = float(row[1])
+    return out
+
+
+def etf_excess_changes(prev_holdings, cur_holdings, prev_units, cur_units,
+                       closes: dict) -> list[dict]:
+    """申贖校正後的持股異動。
+
+    超額股數 = 今日股數 − 昨日股數 × 今日單位數/昨日單位數（扣除申購/
+    贖回造成的被動增減）；金額 = 超額股數 × 收盤價（缺價為 None，
+    不填 0）。單位數缺漏時 ratio 以 1 估算。event: new/exit/add/trim。
+    """
+    prev, cur = _holdings_map(prev_holdings), _holdings_map(cur_holdings)
+    ratio = (cur_units / prev_units
+             if prev_units and cur_units and prev_units > 0 else 1.0)
+    out = []
+    for code in sorted(set(prev) | set(cur)):
+        prev_shares, cur_shares = prev.get(code, 0.0), cur.get(code, 0.0)
+        excess = cur_shares - prev_shares * ratio
+        if excess == 0:
+            continue
+        close = (closes or {}).get(code)
+        amount = excess * close if close else None
+        event = ("new" if prev_shares == 0 else "exit" if cur_shares == 0
+                 else "add" if excess > 0 else "trim")
+        out.append({"code": code, "prevShares": prev_shares,
+                    "shares": cur_shares, "excessShares": excess,
+                    "amount": amount, "event": event})
+    return out
+
+
+def etf_consensus(changes_by_etf: dict, min_count: int = 3,
+                  threshold: float = ETF_CHANGE_THRESHOLD) -> dict:
+    """共識加/減碼：>=min_count 檔 ETF 同向且單檔 |超額金額|>=threshold。"""
+    agg: dict[str, dict] = {}
+    for etf_code, changes in (changes_by_etf or {}).items():
+        for c in changes or []:
+            amount = c.get("amount")
+            if amount is None or abs(amount) < threshold:
+                continue
+            a = agg.setdefault(c["code"], {"code": c["code"], "amount": 0.0,
+                                           "buyCount": 0, "sellCount": 0,
+                                           "buyEtfs": [], "sellEtfs": []})
+            a["amount"] += amount
+            if amount > 0:
+                a["buyCount"] += 1
+                a["buyEtfs"].append(etf_code)
+            else:
+                a["sellCount"] += 1
+                a["sellEtfs"].append(etf_code)
+    buy = sorted((a for a in agg.values() if a["buyCount"] >= min_count),
+                 key=lambda a: -a["amount"])
+    sell = sorted((a for a in agg.values() if a["sellCount"] >= min_count),
+                  key=lambda a: a["amount"])
+    return {"buy": buy, "sell": sell}
+
+
+def etf_new_entries_exits(changes_by_etf: dict) -> dict:
+    """新進（昨日未持有）與出清（今日未持有）清單，依 |金額| 排序。"""
+    new_entries, exits = [], []
+    for etf_code, changes in (changes_by_etf or {}).items():
+        for c in changes or []:
+            if c.get("event") in ("new", "exit"):
+                item = {"etfCode": etf_code, "code": c["code"],
+                        "amount": c.get("amount"),
+                        "excessShares": c.get("excessShares")}
+                (new_entries if c["event"] == "new" else exits).append(item)
+    key = lambda x: -abs(x["amount"] or 0)  # noqa: E731
+    return {"newEntries": sorted(new_entries, key=key),
+            "exits": sorted(exits, key=key)}
+
+
+def etf_transitions(snapshots: list, closes_by_date: dict) -> list[dict]:
+    """逐檔 ETF 逐日異動（相鄰快照間，申贖校正後）。
+
+    snapshots 為 etf.snapshots 形狀；closes_by_date 為
+    {date: {code: close}}，缺該日收盤時退回最近一個有收盤的快照日。
+    快照中缺席的 ETF（missing）不產生異動，避免誤判出清。
+    """
+    snaps = [s for s in snapshots or []
+             if isinstance(s, dict) and s.get("date")
+             and isinstance(s.get("funds"), dict)]
+    snaps.sort(key=lambda s: s["date"])
+    out = []
+    last_closes: dict = {}
+    closes_at = {}
+    for s in snaps:
+        day_closes = (closes_by_date or {}).get(s["date"])
+        if day_closes:
+            last_closes = day_closes
+        closes_at[s["date"]] = last_closes
+    for prev, cur in zip(snaps, snaps[1:]):
+        for etf_code in sorted(set(prev["funds"]) & set(cur["funds"])):
+            p, c = prev["funds"][etf_code], cur["funds"][etf_code]
+            if not isinstance(p, dict) or not isinstance(c, dict):
+                continue
+            changes = etf_excess_changes(p.get("holdings"), c.get("holdings"),
+                                         p.get("units"), c.get("units"),
+                                         closes_at.get(cur["date"], {}))
+            amounts = [x["amount"] for x in changes if x["amount"] is not None]
+            out.append({"etfCode": etf_code, "prevDate": prev["date"],
+                        "date": cur["date"], "changes": changes,
+                        "netAmt": sum(amounts) if amounts else None,
+                        "grossAmt": sum(abs(a) for a in amounts)
+                        if amounts else None})
+    return out
+
+
+def etf_accumulated(snapshots: list, closes_by_date: dict, days: int) -> dict:
+    """最近 days 個交易日的累積超額金額（5/30 日）；快照不足回傳空清單。"""
+    snaps = sorted((s for s in snapshots or []
+                    if isinstance(s, dict) and s.get("date")),
+                   key=lambda s: s["date"])
+    window = snaps[-(days + 1):] if days > 0 else []
+    agg: dict[str, dict] = {}
+    for t in etf_transitions(window, closes_by_date):
+        for c in t["changes"]:
+            if c["amount"] is None:
+                continue
+            a = agg.setdefault(c["code"], {"code": c["code"], "amount": 0.0,
+                                           "buyCount": 0, "sellCount": 0})
+            a["amount"] += c["amount"]
+            if c["amount"] >= ETF_CHANGE_THRESHOLD:
+                a["buyCount"] += 1
+            elif c["amount"] <= -ETF_CHANGE_THRESHOLD:
+                a["sellCount"] += 1
+    rows = sorted(agg.values(), key=lambda a: -a["amount"])
+    return {"days": days, "snapshots": len(window),
+            "buyTop": [r for r in rows if r["amount"] > 0],
+            "sellTop": [r for r in reversed(rows) if r["amount"] < 0]}
+
+
+def etf_sector_flow(changes_by_etf: dict, classification: dict) -> dict:
+    """依自建分類彙總超額金額資金流向（sector/subSector/themes）。
+
+    classification: {code: {sector, subSector, themes}}；未分類歸「未分類」。
+    題材可重疊，加總不可與板塊合計比較。
+    """
+    levels = {"sector": {}, "sub": {}, "theme": {}}
+    for changes in (changes_by_etf or {}).values():
+        for c in changes or []:
+            if c.get("amount") is None:
+                continue
+            cls = (classification or {}).get(c["code"]) or {}
+            names = {"sector": [cls.get("sector") or "未分類"],
+                     "sub": [cls.get("subSector") or "未分類"],
+                     "theme": list(cls.get("themes") or [])}
+            for level, group_names in names.items():
+                for name in group_names:
+                    row = levels[level].setdefault(
+                        name, {"name": name, "amount": 0.0, "stocks": set()})
+                    row["amount"] += c["amount"]
+                    row["stocks"].add(c["code"])
+    return {level: sorted(
+        ({"name": r["name"], "amount": r["amount"], "stocks": len(r["stocks"])}
+         for r in groups.values()), key=lambda r: -r["amount"])
+        for level, groups in levels.items()}
+
+
+def etf_subscription_amt(prev_units, cur_units, nav) -> float | None:
+    """申贖金額 = (今日單位數 − 昨日單位數) × 淨值；缺值 None。"""
+    if prev_units is None or cur_units is None or not nav:
+        return None
+    return (cur_units - prev_units) * nav
+
+
+def etf_turnover_pct(changes: list, aum) -> float | None:
+    """換手率% ≈ Σ|超額金額| / 2 / 規模 × 100；缺規模/金額 None。"""
+    if not aum or aum <= 0:
+        return None
+    amounts = [abs(c["amount"]) for c in changes or []
+               if c.get("amount") is not None]
+    if not amounts:
+        return 0.0 if changes is not None and len(changes) == 0 else None
+    return sum(amounts) / 2 / aum * 100
+
+
+def merge_etf_snapshots(old_snapshots, new_snapshot,
+                        keep: int = ETF_SNAPSHOT_KEEP) -> list[dict]:
+    """舊快照 append 今日（同日重跑覆蓋當日），由舊到新保留最近 keep 日。"""
+    by_date = {}
+    for s in old_snapshots or []:
+        if isinstance(s, dict) and s.get("date") and isinstance(s.get("funds"), dict):
+            by_date[str(s["date"])] = s
+    if isinstance(new_snapshot, dict) and new_snapshot.get("date") \
+            and new_snapshot.get("funds"):
+        by_date[str(new_snapshot["date"])] = new_snapshot
+    return [by_date[d] for d in sorted(by_date)][-keep:]
+
+
+ETF_SOURCE_TEXT = ("名單/發行單位數：證交所 OpenAPI t187ap47_L；"
+                   "成交價/淨值/折溢價：證交所 MIS 淨值揭露（投信預估淨值，盤後更新）；"
+                   "每日持股：各投信每日揭露投資組合之公開彙整（ETF資訊網）")
+ETF_NOTE_TEXT = ("規模以發行單位數×淨值推算；申贖金額=(今日單位數−昨日單位數)×淨值；"
+                 "持股異動經申贖校正（超額=今日股數−昨日股數×今日單位數/昨日單位數），"
+                 "金額=超額×收盤價，為估算；持股彙整來源授權未確認，僅供個人參考，"
+                 "落後/缺漏明示 lagging/missing，不以舊資料冒充當日。")
+
+
+def build_etf_section(latest_date: str, universe: list, mis: dict,
+                      holdings_by_code: dict, old_etf: dict | None,
+                      closes: dict) -> dict:
+    """組裝 D.etf（純函式，可離線測試）。
+
+    holdings_by_code: {code: parse_etf_holdings_page 結果或 None（抓取失敗）}；
+    失敗且有舊持股時沿用並標 lagging，否則 missing。今日快照以
+    latest_date 為日期、僅含持有持股的 ETF（missing 不入快照，避免
+    下一日誤判出清）；lagging 持股日期落後但仍入快照，異動於下一份
+    更新時一併反映（單位數校正以快照日單位數為準，屬估算）。
+    subscriptionAmt/turnoverPct 與前一份快照比較，第一份為 None。
+    """
+    old_etf = old_etf if isinstance(old_etf, dict) else {}
+    old_snapshots = old_etf.get("snapshots") if isinstance(
+        old_etf.get("snapshots"), list) else []
+    old_funds = {f["code"]: f for f in old_etf.get("funds") or []
+                 if isinstance(f, dict) and f.get("code")}
+    funds, snapshot_funds = [], {}
+    for u in universe or []:
+        code = u["code"]
+        m = (mis or {}).get(code) or {}
+        fetched = (holdings_by_code or {}).get(code)
+        market = fetched.get("market") if isinstance(fetched, dict) else None
+        units = u.get("units") if u.get("units") is not None else m.get("units")
+        nav = m.get("nav")
+        if nav is None and market:
+            nav = market.get("nav")
+        close = m.get("close")
+        if close is None:
+            close = (closes or {}).get(code)
+        if close is None and market:
+            close = market.get("price")
+        premium = (close / nav - 1) * 100 if close and nav else m.get("premiumPct")
+        if premium is None and market:
+            premium = market.get("premiumPct")
+        aum = units * nav if units and nav else (
+            market.get("aum") if market else None)
+        if isinstance(fetched, dict) and fetched.get("holdings"):
+            holdings = fetched["holdings"]
+            holdings_date = fetched.get("date")
+            status = "reported" if holdings_date and holdings_date >= latest_date \
+                else "lagging"
+        elif old_funds.get(code, {}).get("holdings"):
+            holdings = old_funds[code]["holdings"]
+            holdings_date = old_funds[code].get("holdingsDate")
+            status = "lagging"
+        else:
+            holdings, holdings_date, status = [], None, "missing"
+        funds.append({"code": code, "name": u.get("name", ""),
+                      "issuer": u.get("issuer", ""), "units": units,
+                      "nav": nav, "close": close,
+                      "premiumPct": round(premium, 4) if premium is not None else None,
+                      "aum": round(aum) if aum else None,
+                      "subscriptionAmt": None, "turnoverPct": None,
+                      "status": status, "holdingsDate": holdings_date,
+                      "holdingsCount": len(holdings), "holdings": holdings})
+        if holdings:
+            snapshot_funds[code] = {
+                "units": units,
+                "holdings": [[h[0], h[1]] for h in holdings]}
+    new_snapshot = {"date": latest_date, "funds": snapshot_funds} \
+        if snapshot_funds else None
+    snapshots = merge_etf_snapshots(old_snapshots, new_snapshot)
+    # 與前一份快照比較申贖/換手（今日快照已入列時前一份為 snapshots[-2]）
+    prev = None
+    if new_snapshot and len(snapshots) >= 2:
+        prev = snapshots[-2]
+    if prev:
+        for fund in funds:
+            p = prev["funds"].get(fund["code"])
+            if not isinstance(p, dict):
+                continue
+            sub = etf_subscription_amt(p.get("units"), fund["units"], fund["nav"])
+            fund["subscriptionAmt"] = round(sub) if sub is not None else None
+            cur_entry = snapshot_funds.get(fund["code"])
+            if cur_entry:
+                changes = etf_excess_changes(p.get("holdings"),
+                                             cur_entry["holdings"],
+                                             p.get("units"), fund["units"],
+                                             closes or {})
+                turnover = etf_turnover_pct(changes, fund["aum"])
+                fund["turnoverPct"] = round(turnover, 4) \
+                    if turnover is not None else None
+    return {"date": snapshots[-1]["date"] if snapshots else latest_date,
+            "source": ETF_SOURCE_TEXT, "note": ETF_NOTE_TEXT,
+            "accumulating": len(snapshots) < 2,
+            "funds": funds, "snapshots": snapshots}
+
+
+def _degraded_etf_section(latest_date: str, old_etf: dict | None,
+                          reason: str) -> dict:
+    """抓取失敗降級：沿用舊 funds/snapshots（或空），note 說明待補。"""
+    old_etf = old_etf if isinstance(old_etf, dict) else {}
+    snapshots = merge_etf_snapshots(old_etf.get("snapshots"), None)
+    funds = old_etf.get("funds") if isinstance(old_etf.get("funds"), list) else []
+    return {"date": snapshots[-1]["date"] if snapshots else latest_date,
+            "source": ETF_SOURCE_TEXT,
+            "note": ETF_NOTE_TEXT + f" 本次 ETF 抓取失敗待補（{reason}），"
+                    + ("沿用上一份快照。" if funds else "尚無快照。"),
+            "accumulating": len(snapshots) < 2,
+            "funds": funds, "snapshots": snapshots}
+
+
+def fetch_etf_section(latest_date: str, old_etf: dict | None,
+                      closes: dict) -> dict:
+    """抓取並組裝 D.etf；任何失敗都降級回傳，絕不 raise。"""
+    try:
+        universe = parse_etf_universe(http_json(ETF_UNIVERSE_URL, retries=2,
+                                                timeout=20))
+    except Exception as e:
+        print(f"warn: ETF universe {e}", file=sys.stderr)
+        return _degraded_etf_section(latest_date, old_etf, f"名單: {e}")
+    try:
+        mis = parse_etf_mis(http_json(ETF_MIS_URL, retries=2, timeout=20))
+    except Exception as e:
+        print(f"warn: ETF MIS {e}", file=sys.stderr)
+        mis = {}
+
+    def fetch_one(code):
+        try:
+            html = http_get(ETF_HOLDINGS_URL.format(code=code),
+                            retries=2, timeout=20).decode("utf-8", "replace")
+            return code, parse_etf_holdings_page(html, code), None
+        except Exception as e:  # 單檔失敗標 missing/沿用舊快照
+            return code, None, str(e)
+
+    holdings_by_code, failed = {}, []
+    try:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for code, parsed, err in pool.map(fetch_one,
+                                              [u["code"] for u in universe]):
+                holdings_by_code[code] = parsed
+                if err:
+                    failed.append(f"{code}: {err}")
+    except Exception as e:
+        print(f"warn: ETF holdings {e}", file=sys.stderr)
+        return _degraded_etf_section(latest_date, old_etf, f"持股: {e}")
+    if failed:
+        print(f"warn: ETF holdings failed {failed}", file=sys.stderr)
+    try:
+        return build_etf_section(latest_date, universe, mis, holdings_by_code,
+                                 old_etf, closes)
+    except Exception as e:
+        print(f"warn: ETF build {e}", file=sys.stderr)
+        return _degraded_etf_section(latest_date, old_etf, f"組裝: {e}")
+
+
+def load_old_etf(path: Path | None = None) -> dict:
+    """讀回上一版 data.json 的 etf（快照歷史）；不存在/損壞回傳 {}。"""
+    path = path or (ROOT / "data.json")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        etf = data.get("etf") if isinstance(data, dict) else None
+        return etf if isinstance(etf, dict) else {}
+    except Exception:
+        return {}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=30, help="回補交易日數")
@@ -873,7 +1464,22 @@ def main() -> int:
         print("reconciliation problems:\n" + "\n".join(problems), file=sys.stderr)
         return 2
     out = assemble(days_data)
-    (ROOT / "data.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    # 主動式 ETF：讀回上一版 data.json 的 etf 快照歷史 append 今日；
+    # 抓取失敗降級標待補，不可讓整體 data.json 產出失敗。
+    try:
+        closes = {s["code"]: s["close"] for s in out["stocks"] if s.get("close")}
+        out["etf"] = fetch_etf_section(out["meta"]["latestDate"],
+                                       load_old_etf(), closes)
+    except Exception as e:  # fetch_etf_section 本身不 raise，此為最後防線
+        print(f"warn: ETF section {e}", file=sys.stderr)
+        out["etf"] = _degraded_etf_section(out["meta"]["latestDate"],
+                                           load_old_etf(), str(e))
+    print(f"etf: date={out['etf']['date']} funds={len(out['etf']['funds'])} "
+          f"snapshots={len(out['etf']['snapshots'])} "
+          f"accumulating={out['etf']['accumulating']}", flush=True)
+    (ROOT / "data.json").write_text(
+        json.dumps(out, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8")
     print(f"data.json written: latest={out['meta']['latestDate']} "
           f"days={out['meta']['tradingDays']} stocks={len(out['stocks'])} "
           f"other={out['coverage']['otherCount']} unclassified={out['coverage']['unclassifiedCount']}")
