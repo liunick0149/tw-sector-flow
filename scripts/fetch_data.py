@@ -803,6 +803,33 @@ def assemble(days_data: list[dict]) -> dict:
     _turnover = sum(s["turnoverAmt"] for s in stocks if s.get("turnoverAmt"))
     if _turnover:
         market["turnoverAmount"] = _turnover
+    # 逐日市場歷史（資金總結情緒走勢/大盤折線用）：每日期貨/融資變化與前日比較
+    market_history = []
+    for i, d in enumerate(days_data[-30:]):
+        m = dict(d["market"])
+        day_stocks = d["stocks"]
+        def day_total(field, _stocks=day_stocks):
+            vals = [x[field] for x in _stocks if x.get(field) is not None]
+            return sum(vals) if vals else None
+        m.update({
+            "date": d["date"],
+            "upCount": sum(1 for x in day_stocks if (x["pct"] or 0) > 0),
+            "downCount": sum(1 for x in day_stocks if (x["pct"] or 0) < 0),
+            "flatCount": sum(1 for x in day_stocks if x["pct"] == 0),
+            "foreignAmount": day_total("foreignAmt"),
+            "trustAmount": day_total("trustAmt"),
+            "dealerAmount": day_total("dealerAmt"),
+            "turnoverAmount": day_total("turnoverAmt"),
+        })
+        global_i = len(days_data) - min(30, len(days_data)) + i
+        if global_i >= 1:
+            prev = days_data[global_i - 1]["market"]
+            for cur_key, chg_key in (("marginBalance", "marginChange"),
+                                     ("futForeignNet", "futForeignChange")):
+                if m.get(cur_key) is not None and prev.get(cur_key) is not None:
+                    m[chg_key] = m[cur_key] - prev[cur_key]
+        m.pop("errors", None)
+        market_history.append(m)
     return {
         "meta": {
             "latestDate": latest["date"],
@@ -819,6 +846,7 @@ def assemble(days_data: list[dict]) -> dict:
                      "themeCount": len(THEMES)},
         "taxonomy": TAXONOMY, "themes": THEMES,
         "stocks": stocks, "frames": frames, "stockSeries": series,
+        "marketHistory": market_history,
     }
 
 

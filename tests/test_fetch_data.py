@@ -168,5 +168,34 @@ class TestAggregateTurnover(unittest.TestCase):
         self.assertIsNone(fd.aggregate(stocks, "sector")[0]["turnoverAmt"])
 
 
+class TestMarketHistory(unittest.TestCase):
+    def test_history_fields_and_changes(self):
+        def stock(pct, foreign):
+            return {"code": "2330", "name": "台積電", "market": "TWSE",
+                    "sector": "半導體", "subSector": "晶圓代工", "themes": [],
+                    "close": 100, "pct": pct, "volume": 1000, "turnoverAmt": 100000,
+                    "foreignShares": 1, "trustShares": 0, "dealerShares": 0,
+                    "totalShares": 1, "foreignAmt": foreign, "trustAmt": 0,
+                    "dealerAmt": 0, "totalAmt": foreign}
+        out = fd.assemble([
+            {"date": "2026-12-17", "stocks": [stock(1.0, 100)],
+             "incomplete": [], "market": {"date": "2026-12-17",
+             "taiexClose": 38000, "taiexPct": 1.0, "marginBalance": 1000,
+             "futForeignNet": -100}},
+            {"date": "2026-12-18", "stocks": [stock(-1.0, -50)],
+             "incomplete": [], "market": {"date": "2026-12-18",
+             "taiexClose": 37500, "taiexPct": -1.3, "marginBalance": 900,
+             "futForeignNet": -120}},
+        ])
+        hist = out["marketHistory"]
+        self.assertEqual(len(hist), 2)
+        self.assertEqual(hist[1]["taiexClose"], 37500)
+        self.assertEqual(hist[1]["marginChange"], -100)
+        self.assertEqual(hist[1]["futForeignChange"], -20)
+        self.assertEqual(hist[1]["foreignAmount"], -50)
+        self.assertEqual(hist[1]["downCount"], 1)
+        self.assertNotIn("errors", hist[1])
+
+
 if __name__ == "__main__":
     unittest.main()
