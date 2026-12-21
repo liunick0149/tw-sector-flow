@@ -223,7 +223,20 @@ let stockBarMode="total";
 let tourStep=-1, tourPaused=false;
 let quadFilter=null, trailLen=1, lock=null, hoverName=null, anim=null;
 let memberFilter="all", curSector=null, quickOpen=false, memberPage=0;
-let sentSelDate=null, sentChartArgs=null, returnView=null;
+let sentSelDate=null, sentChartArgs=null, returnView=null, returnScrollY=null;
+let drawerKind=null, sectorReturnScroll=null;
+/* 捲動位置保留：重繪前保存、重繪後還原（手機瀏覽器重繪塌陷會夾回頂部） */
+function scrollSnapshot(){const d=$("#drawer");
+  return{y:(window.scrollY!=null?window.scrollY:0),
+    dy:(d&&d.classList&&d.classList.contains("open"))?d.scrollTop:null};}
+function scrollRestore(snap){if(!snap)return;
+  const apply=()=>{const d=$("#drawer");
+    if(snap.dy!=null&&d&&d.classList&&d.classList.contains("open"))d.scrollTop=snap.dy;
+    if(window.scrollTo)window.scrollTo(0,snap.y)};
+  apply();
+  if(typeof requestAnimationFrame==="function")requestAnimationFrame(apply);
+  setTimeout(apply,0);}
+function keepScroll(fn){const snap=scrollSnapshot();const r=fn();scrollRestore(snap);return r;}
 let drawerTitle=null, drawerAnchors=[], activeAnchor=null;
 let etfLevel="sector", etfHoldSort="weight", curETF=null;
 let moduleOn=localStorage.getItem("insightModule")!=="off";
@@ -329,7 +342,7 @@ function windBadge(item,lv,name){
   return`<span class="badge wind" style="color:${q.color};border-color:${q.color}" title="${q.name}，點按到泡泡圖鎖定" onclick="event.stopPropagation();gotoBubbleLock('${esc(name)}','${lv}')">${q.wind} ◎</span>`;
 }
 window.gotoBubbleLock=(name,lv)=>{
-  if(view!=="bubble")returnView=view;
+  if(view!=="bubble"){returnView=view;returnScrollY=window.scrollY!=null?window.scrollY:0}
   level=lv||level;view="bubble";stopPlay();quickOpen=false;
   const frames=D.frames[level];frameIdx=frames.length-1;
   lock={level,name,date:frames[frameIdx].date};hoverName=null;
@@ -366,7 +379,8 @@ function makeDraggable(el,key,onClick){
 }
 document.addEventListener("DOMContentLoaded",()=>{
   makeDraggable($("#backBtn"),"backBtnPos",()=>{
-    if(returnView){const v=returnView;returnView=null;updateBackBtn();gotoView(v)}});
+    if(returnView){const v=returnView,y=returnScrollY;returnView=null;returnScrollY=null;
+      updateBackBtn();gotoView(v,y)}});
   makeDraggable($("#tourReturn"),"tourReturnPos",()=>resumeTutorial());
 });
 function seriesItems(lv,name){
@@ -503,8 +517,13 @@ function updateActiveAnchor(){
 }
 if(typeof window!=="undefined"&&typeof window.addEventListener==="function")
   window.addEventListener("scroll",updateActiveAnchor,{passive:true});
-function gotoView(v){view=v;stopPlay();quickOpen=false;activeAnchor=null;if(v!=="bubble"){returnView=null;updateBackBtn()}init();
-  if(window.scrollTo)window.scrollTo(0,0)}
+function gotoView(v,restoreY){view=v;stopPlay();quickOpen=false;activeAnchor=null;
+  if(v!=="bubble"){returnView=null;returnScrollY=null;updateBackBtn()}init();
+  if(window.scrollTo)window.scrollTo(0,restoreY!=null?restoreY:0);
+  if(restoreY!=null){const y=restoreY;
+    if(typeof requestAnimationFrame==="function")
+      requestAnimationFrame(()=>window.scrollTo&&window.scrollTo(0,y));
+    setTimeout(()=>window.scrollTo&&window.scrollTo(0,y),0)}}
 function renderChrome(){
   const cur=QUICK.find(q=>q[0]===view);
   const label=drawerOpen()?(drawerTitle||"詳情")
@@ -561,15 +580,15 @@ function init(){
   if(ft)ft.innerHTML=`來源：${esc(m.source)}<br>${esc(m.note)}<br>`+
     `法人買賣超金額為買賣超股數×收盤價之估算。本站僅彙整公開市場資訊，非證券投資顧問，不構成投資建議；投資人應自行判斷並自負盈虧。${helpBtn("source")}`;
   renderChrome();
-  ({overview:renderOverview,bubble:renderBubble,rank:renderRank,etf:renderETF,summary:renderSummary,watch:renderWatch,
-    search:renderSearch,settings:renderSettings}[view])();
+  keepScroll(()=>({overview:renderOverview,bubble:renderBubble,rank:renderRank,etf:renderETF,summary:renderSummary,watch:renderWatch,
+    search:renderSearch,settings:renderSettings}[view])());
   maybeAutoTutorial();
 }
 function segHTML(items,cur,attr){
   return `<div class="seg">`+items.map(([v,n])=>
     `<button data-${attr}="${v}" class="${String(v)===String(cur)?"on":""}">${n}</button>`).join("")+"</div>";
 }
-function bindSeg(attr,fn){document.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=()=>fn(b.dataset[attr]))}
+function bindSeg(attr,fn){document.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=()=>keepScroll(()=>fn(b.dataset[attr])))}
 function lastFrame(lv){const f=D.frames[lv];return f[f.length-1]}
 function aggPeriod(lv,n,endIdx){
   const all=D.frames[lv], end=endIdx==null?all.length-1:endIdx;
@@ -818,15 +837,16 @@ function renderBubble(){
   bindSeg("lv",v=>{level=v;frameIdx=-1;lock=null;hoverName=null;stopPlay();init()});
   bindSeg("quad",v=>{quadFilter=v||null;renderBubble()});
   document.querySelectorAll("[data-windcard]").forEach(b=>b.onclick=()=>{
-    quadFilter=quadFilter===b.dataset.windcard?null:b.dataset.windcard;renderBubble()});
+    quadFilter=quadFilter===b.dataset.windcard?null:b.dataset.windcard;
+    keepScroll(renderBubble)});
   bindSeg("trail",v=>{trailLen=+v;renderBubble()});
   bindSeg("scale",v=>{scaleMode=v;localStorage.setItem("bubbleScaleMode",v);renderBubble()});
   $("#pickBtn").onclick=openPicker;
-  const sa=$("#selAll");if(sa)sa.onclick=()=>{setSel(null);renderBubble()};
+  const sa=$("#selAll");if(sa)sa.onclick=()=>keepScroll(()=>{setSel(null);renderBubble()});
   $("#slider").oninput=e=>{const to=+e.target.value;anim={from:frameIdx,to,start:performance.now(),dur:350};
     frameIdx=to;drawBubble();$("#fdate").textContent=`${frames[frameIdx].date}（${frameIdx+1}/${frames.length}）`;
     renderLockPanel()};
-  $("#play").onclick=()=>{playing?stopPlay():startPlay();renderBubble()};
+  $("#play").onclick=()=>keepScroll(()=>{playing?stopPlay():startPlay();renderBubble()});
   bindCanvas();drawBubble();renderLockPanel();
 }
 function openPicker(){
@@ -1212,11 +1232,11 @@ function renderLockPanel(){
    </div>
    <button class="chip" onclick="openSector('${esc(lock.name)}','${level}')">查看成分股</button>`;
 }
-window.unlockChain=()=>{lock=null;drawBubble();renderLockPanel()};
-window.selectLockPoint=date=>{if(lock){lock.date=date;drawBubble();renderLockPanel()}};
+window.unlockChain=()=>keepScroll(()=>{lock=null;drawBubble();renderLockPanel()});
+window.selectLockPoint=date=>keepScroll(()=>{if(lock){lock.date=date;drawBubble();renderLockPanel()}});
 window.stepLock=d=>{if(!lock)return;const pts=chainPoints(lock.name);
   const i=pts.findIndex(p=>p.date===lock.date),n=pts[i+d];
-  if(n){lock.date=n.date;drawBubble();renderLockPanel()}};
+  if(n)keepScroll(()=>{lock.date=n.date;drawBubble();renderLockPanel()})};
 document.addEventListener("keydown",e=>{
   if(e.key!=="Escape")return;
   if(quickOpen){quickOpen=false;renderChrome()}
@@ -1286,7 +1306,7 @@ function stockRow(s){
 }
 window.toggleWatch=code=>{
   if(watch().includes(code))removeFromWatch([code]);else addToWatch([code]);
-  init();if($("#drawer").classList.contains("open"))openStock(code)};
+  keepScroll(()=>{init();if($("#drawer").classList.contains("open"))openStock(code)})};
 function dayBarsHTML(lv,name){
   const pts=seriesItems(lv,name).slice(-20);
   if(!pts.length)return"";
@@ -1304,7 +1324,7 @@ function dayBarsHTML(lv,name){
    <div class="small" style="display:flex;justify-content:space-between"><span>${pts[0].date}</span><span>${pts[pts.length-1].date}</span></div>`;
 }
 function renderSectorDrawer(){
-  if(!curSector)return;
+  if(!curSector)return;drawerKind="sector";
   const{name,lv}=curSector;
   const sortKey={total:s=>s.totalAmt||0,pct:s=>s.pct??-Infinity,
     foreign:s=>s.foreignAmt||0,trust:s=>s.trustAmt||0,volume:s=>s.volume||0}[memberSort];
@@ -1365,17 +1385,21 @@ function renderSectorDrawer(){
   bindSeg("msort",v=>{memberSort=v;memberPage=0;renderSectorDrawer()});
   bindSeg("mrev",()=>{memberReverse=!memberReverse;memberPage=0;renderSectorDrawer()});
 }
-window.toggleMemberSel=(code,on)=>{on?memberSel.add(code):memberSel.delete(code);
-  renderSectorDrawer()};
-window.memberSelAll=on=>{memberSel=new Set(on?[...document.querySelectorAll("[data-msel]")]
-  .map(b=>b.dataset.msel):[]);renderSectorDrawer()};
+window.toggleMemberSel=(code,on)=>keepScroll(()=>{
+  on?memberSel.add(code):memberSel.delete(code);renderSectorDrawer()});
+window.memberSelAll=on=>keepScroll(()=>{memberSel=new Set(on?[...document.querySelectorAll("[data-msel]")]
+  .map(b=>b.dataset.msel):[]);renderSectorDrawer()});
 window.addMemberSelToWatch=()=>{
   const gid=($("#memberGroup")||{}).value;
   addToWatch([...memberSel],gid);memberSel=new Set();
-  alert("已加入自選");renderSectorDrawer()};
-window.memberPageGo=d=>{memberPage+=d;renderSectorDrawer();
-  const el=elById("d-members");const dr=$("#drawer");
-  if(el&&dr)dr.scrollTop=Math.max(0,el.offsetTop-8)};
+  alert("已加入自選");keepScroll(renderSectorDrawer)};
+window.memberPageGo=d=>keepScroll(()=>{memberPage+=d;renderSectorDrawer()});
+window.backToSector=()=>{if(!curSector)return;const y=sectorReturnScroll;
+  renderSectorDrawer();const d=$("#drawer");
+  if(d&&y!=null){d.scrollTop=y;
+    if(typeof requestAnimationFrame==="function")
+      requestAnimationFrame(()=>{d.scrollTop=y});
+    setTimeout(()=>{d.scrollTop=y},0)}};
 window.openSector=(name,lv)=>{curSector={name,lv};memberFilter="all";memberPage=0;
   memberSort="total";memberReverse=false;memberSel=new Set();renderSectorDrawer()};
 window.addAllWatch=(name,lv)=>{
@@ -1426,6 +1450,9 @@ function stockInstiHTML(s,series){
 }
 window.openStock=code=>{
   const s=D.stocks.find(x=>x.code===code);if(!s)return;
+  if(drawerKind==="sector"&&curSector){const d0=$("#drawer");
+    sectorReturnScroll=d0?d0.scrollTop:null}
+  drawerKind="stock";
   const series=(D.stockSeries||{})[code]||[];
   const w=watch(),on=w.includes(code);
   const closes=series.filter(p=>p.close!=null);
@@ -1438,6 +1465,7 @@ window.openStock=code=>{
     ?`${Number(s.foreignHoldingRatio).toFixed(2)}%（統計日期 ${esc(s.foreignHoldingDate||"待補")}，落後約一日）`
     :(s.market==="TPEx"?"待補（上櫃來源未接）":"待補");
   showDrawer(`<button class="close" onclick="closeDrawer()">關閉</button>
+   ${curSector&&sectorReturnScroll!=null?`<button class="chip" onclick="backToSector()">← 返回${esc(curSector.name)}成分股</button>`:""}
    <div id="d-summary"><h2>${esc(s.name)} <span class="small">${s.code}・${esc(s.market)}</span>${stockStrength(s)}${helpBtn("stock")}
    <button class="star ${on?"on":""}" onclick="toggleWatch('${code}')">★</button></h2>
    <p class="small">${esc(s.sector)} › ${esc(s.subSector)}
@@ -1491,8 +1519,9 @@ function showDrawer(html,title,anchors){const d=$("#drawer");d.innerHTML=html;
 window.closeDrawer=()=>{const wasPicker=$("#drawer").dataset.picker;
   $("#drawer").classList.remove("open");$("#overlay").classList.remove("open");
   delete $("#drawer").dataset.picker;
-  drawerTitle=null;drawerAnchors=[];activeAnchor=null;
-  if(wasPicker&&view==="bubble")renderBubble();
+  drawerTitle=null;drawerAnchors=[];activeAnchor=null;drawerKind=null;
+  sectorReturnScroll=null;
+  if(wasPicker&&view==="bubble")keepScroll(renderBubble);
   renderChrome()};
 /* ---------------- 主動式 ETF ----------------
    資料 D.etf 由管線提供；前端以 snapshots 計算申贖校正後超額：
@@ -1966,7 +1995,7 @@ function renderSummary(){
    <div class="card">${etfConsensusHTML()}</div>`}`;
   bindSeg("summode",v=>{summaryMode=v;init()});
   const sel=$("#summaryDateSel");
-  if(sel)sel.onchange=()=>{summaryDate=sel.value;init()};
+  if(sel)sel.onchange=()=>keepScroll(()=>{summaryDate=sel.value;init()});
   if(!lockedDay&&!lockedPeriod)drawSentimentChart(n,effEnd);
 }
 function drawSentimentChart(n,endIdx){
@@ -2052,9 +2081,9 @@ function drawSentimentChart(n,endIdx){
     const rect=cv.getBoundingClientRect();
     const px=(e.clientX-rect.left)*W/rect.width;
     const i=Math.floor((px-padL)/bw);
-    if(i>=0&&i<visible.length){sentSelDate=visible[i].date;
+    if(i>=0&&i<visible.length)keepScroll(()=>{sentSelDate=visible[i].date;
       if(sentChartArgs)drawSentimentChart(sentChartArgs[0],sentChartArgs[1]);
-      showAt(e)}};
+      showAt(e)})};
 }
 
 function renderWatch(){
