@@ -2,7 +2,9 @@ name: Daily data update and deploy
 
 on:
   schedule:
-    - cron: "20 9 * * 1-5"
+    # 16:40 Taipei first update; 17:20 Taipei retry (cron in UTC, weekdays)
+  - cron: "40 8 * * 1-5"
+  - cron: "20 9 * * 1-5"
   workflow_dispatch: {}
   push:
     branches: [main]
